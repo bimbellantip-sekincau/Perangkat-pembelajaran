@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bimbel Lantip — Belajar Mandiri Kelas 7–12</title>
+  <meta name="description" content="Platform bimbingan belajar mandiri interaktif untuk siswa SMP & SMA (Kelas 7–12) mencakup Matematika, Fisika, Kimia, Biologi, dan Bahasa Inggris." />
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            lantip: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* Custom styling untuk keterbacaan formula, animasi transisi, dan scrollbar */
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .formula-box {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.7);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== HEADER / TOP NAVBAR ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Logo & Brand -->
+      <button onclick="navigateTo('beranda')" class="flex items-center gap-2.5 text-left focus:outline-none group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-lantip-600 to-emerald-700 text-white flex items-center justify-center shadow-md shadow-lantip-600/20 group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg tracking-tight text-slate-900 dark:text-white block leading-none">Bimbel <span class="text-lantip-600 dark:text-lantip-400">Lantip</span></span>
+          <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400 block mt-0.5">SMP & SMA • Kelas 7–12</span>
+        </div>
+      </button>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+        <button data-nav="beranda" onclick="navigateTo('beranda')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Beranda</button>
+        <button data-nav="materi" onclick="navigateTo('materi')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Materi & Contoh</button>
+        <button data-nav="latihan" onclick="navigateTo('latihan')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all">Latihan Soal</button>
+        <button data-nav="progres" onclick="navigateTo('progres')" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-1.5">
+          <span>Progres Saya</span>
+          <span id="nav-wrong-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white">0</span>
+        </button>
+      </nav>
+
+      <!-- Right Controls: Grade Quick Select & Theme Toggle -->
+      <div class="flex items-center gap-2">
+        <select id="global-grade-select" onchange="updateStudentGrade(this.value)" aria-label="Pilih Kelas Siswa"
+          class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold rounded-xl px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-lantip-500 cursor-pointer">
+          <option value="all">Semua Kelas (7–12)</option>
+          <option value="7">Kelas 7 (SMP)</option>
+          <option value="8">Kelas 8 (SMP)</option>
+          <option value="9">Kelas 9 (SMP)</option>
+          <option value="10">Kelas 10 (SMA)</option>
+          <option value="11">Kelas 11 (SMA)</option>
+          <option value="12">Kelas 12 (SMA)</option>
+        </select>
+
+        <button onclick="toggleDarkMode()" aria-label="Ganti Tema Gelap/Terang"
+          class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          <svg id="icon-sun" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="icon-moon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main id="app-container" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-12">
+    <!-- Konten dirender secara dinamis oleh JavaScript -->
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 flex justify-around items-center">
+    <button data-nav="beranda" onclick="navigateTo('beranda')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-semibold transition-colors">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25"/></svg>
+      <span>Beranda</span>
+    </button>
+    <button data-nav="materi" onclick="navigateTo('materi')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-semibold transition-colors">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+      <span>Materi</span>
+    </button>
+    <button data-nav="latihan" onclick="navigateTo('latihan')" class="mobile-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-semibold transition-colors">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      <span>Latihan</span>
+    </button>
+    <button data-nav="progres" onclick="navigateTo('progres')" class="mobile-nav-btn relative flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-xs font-semibold transition-colors">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+      <span>Progres</span>
+      <span id="mobile-wrong-badge" class="hidden absolute top-1 right-2 w-2 h-2 rounded-full bg-rose-500"></span>
+    </button>
+  </nav>
+
+  <!-- ==================== FOOTER (DESKTOP) ==================== -->
+  <footer class="hidden md:block border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 py-5 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <p><strong class="text-slate-700 dark:text-slate-300">Bimbel Lantip</strong> — Platform Belajar Mandiri Siswa Kelas 7–12 (Matematika, Fisika, Kimia, Biologi, Bahasa Inggris).</p>
+      <p>Progres tersimpan otomatis di perangkat Anda • 100% Tanpa API Key</p>
+    </div>
+  </footer>
+
+  <!-- ==================== CUSTOM MODAL & TOAST SYSTEM (NO ALERT/CONFIRM) ==================== -->
+  <div id="custom-modal-backdrop" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="custom-modal-box" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white">Konfirmasi</h3>
+      <p id="modal-message" class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div id="modal-input-wrapper" class="mt-4 hidden">
+        <input id="modal-input" type="text" placeholder="Masukkan nama panggilanmu..."
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-lantip-500" />
+      </div>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="modal-cancel-btn" onclick="closeCustomModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">Batal</button>
+        <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-lantip-600 text-white hover:bg-lantip-700 transition-colors shadow-sm">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== JAVASCRIPT APPLICATION LOGIC & DATA ==================== -->
+  <script>
+    /**
+     * ============================================================================
+     * 1. KONFIGURASI MATA PELAJARAN & METADATA
+     * ============================================================================
+     */
+    const SUBJECTS = {
+      matematika: {
+        id: 'matematika',
+        name: 'Matematika',
+        short: 'MTK',
+        tagline: 'Aljabar, Geometri, Trigonometri, Kalkulus & Statistika',
+        color: 'indigo',
+        badgeBg: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300',
+        accentBg: 'from-indigo-600 to-blue-700',
+        icon: '∑'
+      },
+      fisika: {
+        id: 'fisika',
+        name: 'Fisika',
+        short: 'FIS',
+        tagline: 'Mekanika, Kalor, Gelombang, Listrik Magnet & Fisika Modern',
+        color: 'sky',
+        badgeBg: 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300',
+        accentBg: 'from-sky-600 to-cyan-700',
+        icon: '⚛'
+      },
+      kimia: {
+        id: 'kimia',
+        name: 'Kimia',
+        short: 'KIM',
+        tagline: 'Struktur Atom, Stoikiometri, Laju Reaksi, Asam Basa & Redoks',
+        color: 'amber',
+        badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300',
+        accentBg: 'from-amber-500 to-orange-600',
+        icon: '⚗'
+      },
+      biologi: {
+        id: 'biologi',
+        name: 'Biologi',
+        short: 'BIO',
+        tagline: 'Sel, Ekosistem, Fisiologi Manusia, Genetika & Metabolisme',
+        color: 'emerald',
+        badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300',
+        accentBg: 'from-emerald-600 to-teal-700',
+        icon: '🧬'
+      },
+      inggris: {
+        id: 'inggris',
+        name: 'Bahasa Inggris',
+        short: 'ING',
+        tagline: 'Tenses, Reading Comprehension, Passive Voice & Conditional',
+        color: 'rose',
+        badgeBg: 'bg-rose-100 text-rose-700 dark:bg-rose-950/80 dark:text-rose-300',
+        accentBg: 'from-rose-600 to-pink-700',
+        icon: 'Aa'
+      }
+    };
+
+    /**
+     * ============================================================================
+     * 2. MODUL MATERI LENGKAP & CONTOH SOAL BERTAHAP (KELAS 7–12)
+     * ============================================================================
+     */
+    const STUDY_MODULES = [
+      // --- MATEMATIKA ---
+      {
+        id: 'mat-mod-1',
+        subject: 'matematika',
+        level: 'SMP (Kelas 7–9)',
+        grades: [7, 8, 9],
+        title: 'Aljabar, Persamaan Linear & Persamaan Kuadrat',
+        summary: 'Memahami penyederhanaan bentuk aljabar, sistem persamaan linear dua variabel (SPLDV), serta menentukan akar persamaan kuadrat dengan pemfaktoran.',
+        concepts: [
+          {
+            heading: '1. Bentuk Aljabar & Operasi Suku Sejenis',
+            body: 'Suku sejenis adalah suku yang memiliki variabel dan pangkat variabel yang sama. Hanya suku sejenis yang dapat dijumlahkan atau dikurangkan.',
+            formula: 'ax + bx = (a + b)x   |   a(b + c) = ab + ac'
+          },
+          {
+            heading: '2. Persamaan Kuadrat & Pemfaktoran',
+            body: 'Bentuk umum persamaan kuadrat adalah ax² + bx + c = 0 dengan a ≠ 0. Untuk a = 1, cari dua bilangan p dan q sehingga p + q = b dan p × q = c.',
+            formula: 'x² + bx + c = (x + p)(x + q) = 0  →  x₁ = -p, x₂ = -q'
+          }
+        ],
+        tip: 'Trik Lantip: Pada SPLDV, pilih variabel yang koefisiennya paling kecil untuk dieliminasi terlebih dahulu agar perhitungan bebas pecahan!',
+        examples: [
+          {
+            question: 'Tentukan himpunan penyelesaian dari persamaan kuadrat x² - 5x + 6 = 0!',
+            steps: [
+              'Identifikasi nilai koefisien: a = 1, b = -5, dan c = 6.',
+              'Cari dua bilangan yang jika dikalikan menghasilkan +6 dan jika dijumlahkan menghasilkan -5. Bilangan tersebut adalah -2 dan -3.',
+              'Tuliskan dalam bentuk faktor: (x - 2)(x - 3) = 0.',
+              'Selesaikan masing-masing faktor: x - 2 = 0 → x = 2, atau x - 3 = 0 → x = 3.'
+            ],
+            answer: 'Himpunan penyelesaiannya adalah {2, 3}.'
+          },
+          {
+            question: 'Harga 2 buku dan 1 pensil adalah Rp11.000, sedangkan 1 buku dan 1 pensil adalah Rp7.000. Berapa harga 1 buku?',
+            steps: [
+              'Misalkan harga 1 buku = b dan 1 pensil = p.',
+              'Susun persamaan: (1) 2b + p = 11.000 dan (2) b + p = 7.000.',
+              'Kurangkan persamaan (1) dengan persamaan (2) untuk mengeliminasi p: (2b - b) + (p - p) = 11.000 - 7.000.',
+              'Diperoleh b = 4.000.'
+            ],
+            answer: 'Harga 1 buku adalah Rp4.000.'
+          }
+        ]
+      },
+      {
+        id: 'mat-mod-2',
+        subject: 'matematika',
+        level: 'SMA (Kelas 10–12)',
+        grades: [10, 11, 12],
+        title: 'Barisan Deret, Trigonometri & Turunan Fungsi Aljabar',
+        summary: 'Konsep barisan aritmetika & geometri, perbandingan trigonometri sudut istimewa, serta aturan dasar turunan (diferensial) fungsi aljabar.',
+        concepts: [
+          {
+            heading: '1. Barisan Aritmetika & Geometri',
+            body: 'Barisan aritmetika memiliki selisih (beda, b) tetap, sedangkan barisan geometri memiliki perbandingan (rasio, r) tetap.',
+            formula: 'Aritmetika: Uₙ = a + (n - 1)b   |   Geometri: Uₙ = a · rⁿ⁻¹'
+          },
+          {
+            heading: '2. Turunan Pertama Fungsi Aljabar',
+            body: 'Turunan mengukur laju perubahan sesaat suatu fungsi. Konstanta jika diturunkan bernilai 0.',
+            formula: 'f(x) = a · xⁿ  →  f′(x) = a · n · xⁿ⁻¹'
+          }
+        ],
+        tip: 'Trik Lantip: Untuk menghitung nilai maksimum/minimum suatu fungsi kurva, cukup cari titik stasioner dengan syarat f′(x) = 0!',
+        examples: [
+          {
+            question: 'Diketahui f(x) = 3x³ - 4x² + 7x - 9. Tentukan nilai f′(2)!',
+            steps: [
+              'Turunkan setiap suku f(x) menggunakan aturan f′(x) = a·n·xⁿ⁻¹.',
+              'f′(x) = 3(3)x² - 4(2)x¹ + 7(1)x⁰ - 0 = 9x² - 8x + 7.',
+              'Substitusikan x = 2 ke dalam f′(x): f′(2) = 9(2)² - 8(2) + 7.',
+              'Hitung hasilnya: 9(4) - 16 + 7 = 36 - 16 + 7 = 27.'
+            ],
+            answer: 'Nilai f′(2) = 27.'
+          }
+        ]
+      },
+
+      // --- FISIKA ---
+      {
+        id: 'fis-mod-1',
+        subject: 'fisika',
+        level: 'SMP (Kelas 7–9)',
+        grades: [7, 8, 9],
+        title: 'Hukum Newton, Usaha-Energi & Listrik Dinamis',
+        summary: 'Memahami hubungan gaya, massa, dan percepatan, konsep energi kinetik-potensial, serta hukum Ohm pada rangkaian listrik.',
+        concepts: [
+          {
+            heading: '1. Hukum II Newton & Usaha',
+            body: 'Percepatan benda berbanding lurus dengan resultan gaya yang bekerja dan berbanding terbalik dengan massanya.',
+            formula: 'ΣF = m · a   |   W = F · s   |   Ek = ½ · m · v²'
+          },
+          {
+            heading: '2. Hukum Ohm & Daya Listrik',
+            body: 'Kuat arus listrik sebanding dengan tegangan dan berbanding terbalik dengan hambatan rangkaian.',
+            formula: 'V = I · R   |   P = V · I = I² · R'
+          }
+        ],
+        tip: 'Trik Lantip: Selalu ubah satuan ke Sistem Internasional (SI) sebelum menghitung: gram → kg (÷1000), cm → m (÷100), menit → sekon (×60).',
+        examples: [
+          {
+            question: 'Sebuah balok bermassa 4 kg didorong dengan gaya mendatar 20 N pada lantai licin. Berapa percepatan balok tersebut?',
+            steps: [
+              'Diketahui: massa (m) = 4 kg, gaya (F) = 20 N, lantai licin (gaya gesek = 0).',
+              'Ditanya: percepatan (a).',
+              'Gunakan Hukum II Newton: a = ΣF / m.',
+              'Substitusi nilai: a = 20 N / 4 kg = 5 m/s².'
+            ],
+            answer: 'Percepatan balok adalah 5 m/s².'
+          }
+        ]
+      },
+      {
+        id: 'fis-mod-2',
+        subject: 'fisika',
+        level: 'SMA (Kelas 10–12)',
+        grades: [10, 11, 12],
+        title: 'GLBB, Fluida Dinamis & Induksi Elektromagnetik',
+        summary: 'Analisis kinematika gerak lurus berubah beraturan, hukum kontinuitas fluida, serta gaya gerak listrik (GGL) induksi Faraday.',
+        concepts: [
+          {
+            heading: '1. Persamaan Kinematika GLBB',
+            body: 'Gerak lurus dengan percepatan (a) konstan. Gunakan tanda (+) jika dipercepat dan (-) jika diperlambat.',
+            formula: 'vₜ = v₀ ± a·t   |   s = v₀·t ± ½·a·t²   |   vₜ² = v₀² ± 2·a·s'
+          },
+          {
+            heading: '2. Azas Kontinuitas & Hukum Faraday',
+            body: 'Debit fluida ideal selalu konstan pada setiap penampang pipa. Perubahan fluks magnetik menghasilkan GGL induksi.',
+            formula: 'A₁ · v₁ = A₂ · v₂   |   ε = -N · (ΔΦ / Δt)'
+          }
+        ],
+        tip: 'Trik Lantip: Pada soal GLBB yang tidak menyebutkan waktu (t), langsung gunakan rumus ketiga: vₜ² = v₀² ± 2·a·s.',
+        examples: [
+          {
+            question: 'Sebuah mobil bergerak dengan kecepatan awal 10 m/s kemudian dipercepat beraturan sebesar 2 m/s² selama 5 sekon. Berapa jarak yang ditempuh mobil?',
+            steps: [
+              'Diketahui: v₀ = 10 m/s, a = 2 m/s², t = 5 s.',
+              'Gunakan rumus jarak GLBB: s = v₀·t + ½·a·t².',
+              'Masukkan angka: s = (10 × 5) + ½ × 2 × (5)².',
+              'Hitung: s = 50 + 1 × 25 = 75 meter.'
+            ],
+            answer: 'Jarak yang ditempuh mobil adalah 75 meter.'
+          }
+        ]
+      },
+
+      // --- KIMIA ---
+      {
+        id: 'kim-mod-1',
+        subject: 'kimia',
+        level: 'SMP (Kelas 7–9)',
+        grades: [7, 8, 9],
+        title: 'Partikel Materi, Pemisahan Campuran & Asam Basa',
+        summary: 'Membedakan unsur, senyawa, dan campuran, metode pemisahan campuran, serta identifikasi sifat larutan asam, basa, dan garam.',
+        concepts: [
+          {
+            heading: '1. Unsur, Senyawa, dan Campuran',
+            body: 'Unsur tersusun atas satu jenis atom (misal: Fe, O₂). Senyawa terbentuk dari gabungan dua atau lebih unsur secara kimia dengan perbandingan tetap (misal: H₂O, NaCl).',
+            formula: 'Nomor Massa (A) = Jumlah Proton (Z) + Jumlah Neutron (N)'
+          },
+          {
+            heading: '2. Identifikasi Asam dan Basa',
+            body: 'Asam memiliki pH < 7 dan memerahkan lakmus biru. Basa memiliki pH > 7, terasa licin, dan membirukan lakmus merah.',
+            formula: 'Asam + Basa → Garam + Air (Reaksi Netralisasi)'
+          }
+        ],
+        tip: 'Trik Lantip: Ingat kata kunci "BaBi" = Basa membirukan lakmus, dan "ASAM" = memerahkan lakmus!',
+        examples: [
+          {
+            question: 'Atom Natrium memiliki nomor atom 11 dan nomor massa 23. Tentukan jumlah proton, elektron, dan neutron pada atom netral Natrium!',
+            steps: [
+              'Nomor atom (Z) = 11 menunjukkan jumlah proton = 11.',
+              'Karena atom bersifat netral (tidak bermuatan), jumlah elektron = jumlah proton = 11.',
+              'Jumlah neutron = Nomor massa (A) - Nomor atom (Z) = 23 - 11 = 12.'
+            ],
+            answer: 'Proton = 11, Elektron = 11, Neutron = 12.'
+          }
+        ]
+      },
+      {
+        id: 'kim-mod-2',
+        subject: 'kimia',
+        level: 'SMA (Kelas 10–12)',
+        grades: [10, 11, 12],
+        title: 'Konsep Mol, Stoikiometri & Perhitungan pH Larutan',
+        summary: 'Jembatan konversi mol terhadap massa, jumlah partikel, dan volume gas STP, serta menghitung pH asam kuat dan basa kuat.',
+        concepts: [
+          {
+            heading: '1. Hubungan Mol (n) dengan Besaran Lain',
+            body: 'Mol adalah satuan internasional jumlah zat. Gunakan Ar/Mr untuk massa dan bilangan Avogadro (6,02 × 10²³) untuk jumlah partikel.',
+            formula: 'n = massa / Mr   |   n = V(STP) / 22,4 L   |   M = n / V(liter)'
+          },
+          {
+            heading: '2. Derajat Keasaman (pH)',
+            body: 'Untuk asam kuat bervalensi a, [H⁺] = a × Ma. Nilai pH dihitung dengan logaritma negatif konsentrasi ion H⁺.',
+            formula: 'pH = -log [H⁺]   |   pOH = -log [OH⁻]   |   pH + pOH = 14'
+          }
+        ],
+        tip: 'Trik Lantip: Jika [H⁺] = a × 10⁻ⁿ, maka langsung tulis pH = n - log a tanpa perlu kalkulator!',
+        examples: [
+          {
+            question: 'Hitunglah pH larutan H₂SO₄ 0,005 M!',
+            steps: [
+              'H₂SO₄ adalah asam kuat bervalensi 2 (menghasilkan 2 ion H⁺).',
+              'Hitung [H⁺] = valensi × Molaritas = 2 × 0,005 M = 0,01 M = 10⁻² M.',
+              'Gunakan rumus pH = -log [H⁺] = -log (10⁻²) = 2.'
+            ],
+            answer: 'pH larutan H₂SO₄ 0,005 M adalah 2.'
+          }
+        ]
+      },
+
+      // --- BIOLOGI ---
+      {
+        id: 'bio-mod-1',
+        subject: 'biologi',
+        level: 'SMP (Kelas 7–9)',
+        grades: [7, 8, 9],
+        title: 'Ekosistem, Sistem Organ Manusia & Pewarisan Sifat',
+        summary: 'Aliran energi dalam rantai makanan, fungsi organ pencernaan & peredaran darah, serta hukum pewarisan sifat Gregor Mendel.',
+        concepts: [
+          {
+            heading: '1. Aliran Energi & Piramida Ekologi',
+            body: 'Produsen (tumbuhan) menangkap energi matahari melalui fotosintesis. Hanya sekitar 10% energi yang berpindah ke tingkat trofik berikutnya.',
+            formula: 'Produsen → Konsumen I (Herbivora) → Konsumen II (Karnivora) → Pengurai'
+          },
+          {
+            heading: '2. Persilangan Monohibrid Mendel',
+            body: 'Gen dominan (huruf kapital) menutupi ekspresi gen resesif (huruf kecil). Persilangan sesama heterozigot (Aa × Aa) menghasilkan rasio fenotipe 3 : 1.',
+            formula: 'F₂ Monohibrid Dominan Penuh: Genotipe 1 AA : 2 Aa : 1 aa | Fenotipe 3 : 1'
+          }
+        ],
+        tip: 'Trik Lantip: Pada enzim pencernaan mulut, lambung, usus, ingat akronim "PTL" di pankreas/usus: Peptidase/Tripsin (protein), Amilase (amilum), Lipase (lemak).',
+        examples: [
+          {
+            question: 'Tanaman kacang ercis berbiji bulat (BB) disilangkan dengan berbiji kisut (bb). Jika F₁ disilangkan sesamanya dan menghasilkan 160 keturunan, berapa banyak yang berbiji bulat?',
+            steps: [
+              'Parental (P₁): BB (bulat) × bb (kisut) → Filial 1 (F₁): 100% Bb (bulat).',
+              'Persilangan F₂: Bb × Bb menghasilkan rasio fenotipe 3 bulat : 1 kisut (total 4 bagian).',
+              'Jumlah tanaman berbiji bulat = (3 / 4) × 160 = 120 tanaman.'
+            ],
+            answer: 'Sebanyak 120 keturunan berbiji bulat.'
+          }
+        ]
+      },
+      {
+        id: 'bio-mod-2',
+        subject: 'biologi',
+        level: 'SMA (Kelas 10–12)',
+        grades: [10, 11, 12],
+        title: 'Organel Sel, Metabolisme (Respirasi & Fotosintesis) & Genetika',
+        summary: 'Fungsi organel sel eukariotik, tahapan respirasi seluler aerob (glikolisis hingga transpor elektron), serta sintesis protein.',
+        concepts: [
+          {
+            heading: '1. Organel Sel Utama',
+            body: 'Mitokondria berfungsi menghasilkan ATP (respirasi sel), Ribosom tempat sintesis protein, Lisosom pencernaan intraseluler, dan Kloroplas tempat fotosintesis.',
+            formula: 'Respirasi Aerob: C₆H₁₂O₆ + 6O₂ → 6CO₂ + 6H₂O + 36/38 ATP'
+          },
+          {
+            heading: '2. Sintesis Protein (Transkripsi & Translasi)',
+            body: 'Transkripsi terjadi di nukleus (DNA template → mRNA), sedangkan translasi terjadi di ribosom (mRNA diterjemahkan tRNA menjadi asam amino).',
+            formula: 'DNA Sense → DNA Antisense (Template) → mRNA (Kodon) → tRNA (Antikodon)'
+          }
+        ],
+        tip: 'Trik Lantip: Dalam RNA tidak ada basa Timin (T), melainkan diganti Urasil (U). Jadi pasangan Adenin (A) pada transkripsi DNA → mRNA adalah Urasil (U)!',
+        examples: [
+          {
+            question: 'Jika rantai DNA template memiliki urutan basa nitrogen 3′-TAC-GGA-CTT-5′, tentukan urutan kodon mRNA yang terbentuk!',
+            steps: [
+              'Ingat pasangan basa komplementer transkripsi: T → A, A → U, G → C, C → G.',
+              'Terjemahkan triplet pertama TAC → AUG.',
+              'Terjemahkan triplet kedua GGA → CCU.',
+              'Terjemahkan triplet ketiga CTT → GAA.'
+            ],
+            answer: 'Urutan kodon mRNA adalah 5′-AUG-CCU-GAA-3′.'
+          }
+        ]
+      },
+
+      // --- BAHASA INGGRIS ---
+      {
+        id: 'ing-mod-1',
+        subject: 'inggris',
+        level: 'SMP (Kelas 7–9)',
+        grades: [7, 8, 9],
+        title: 'Tenses Dasar, Degrees of Comparison & Passive Voice',
+        summary: 'Menguasai Simple Present, Simple Past, Present Perfect, perbandingan kata sifat, dan kalimat pasif dasar dalam bahasa Inggris.',
+        concepts: [
+          {
+            heading: '1. Simple Present vs Simple Past Tense',
+            body: 'Simple Present menyatakan kebiasaan/fakta umum (V1 / V1+s/es). Simple Past menyatakan kejadian lampau dengan waktu spesifik (V2).',
+            formula: 'Present: S + V1(s/es) + O   |   Past: S + V2 + O (yesterday, last week, ago)'
+          },
+          {
+            heading: '2. Basic Passive Voice (Kalimat Pasif)',
+            body: 'Objek pada kalimat aktif menjadi subjek pada kalimat pasif. Rumus inti kalimat pasif adalah To Be + Verb 3 (Past Participle).',
+            formula: 'Present Passive: S + is/am/are + V3   |   Past Passive: S + was/were + V3'
+          }
+        ],
+        tip: 'Trik Lantip: Jika subjek tunggal (He, She, It, Budi) pada Simple Present positif, kata kerja wajib ditambah akhiran -s atau -es!',
+        examples: [
+          {
+            question: 'Ubahlah kalimat aktif berikut menjadi Passive Voice: "Rina writes a letter every week."',
+            steps: [
+              'Identifikasi tenses kalimat aktif: "writes" adalah Verb 1 (+s), berarti Simple Present Tense.',
+              'Pindahkan objek ("a letter") ke posisi subjek.',
+              'Gunakan to be Simple Present untuk subjek tunggal ("a letter") → "is".',
+              'Ubah kata kerja "writes" menjadi Verb 3 → "written", lalu tambahkan "by Rina".'
+            ],
+            answer: 'A letter is written by Rina every week.'
+          }
+        ]
+      },
+      {
+        id: 'ing-mod-2',
+        subject: 'inggris',
+        level: 'SMA (Kelas 10–12)',
+        grades: [10, 11, 12],
+        title: 'Conditional Sentences (Type 1, 2, 3) & Analytical Exposition',
+        summary: 'Struktur kalimat pengandaian (If Clause) beserta makna faktualnya, serta memahami struktur teks Analytical Exposition.',
+        concepts: [
+          {
+            heading: '1. Tiga Tipe Conditional Sentences',
+            body: 'Type 1: Kemungkinan terjadi di masa depan. Type 2: Berkhayal/tidak sesuai fakta sekarang. Type 3: Penyesalan atas kejadian masa lampau.',
+            formula: 'Type 1: If + V1, S + will + V1 | Type 2: If + V2/were, S + would + V1 | Type 3: If + had V3, S + would have V3'
+          },
+          {
+            heading: '2. Struktur Analytical Exposition Text',
+            body: 'Teks yang memaparkan argumen penulis terhadap suatu fenomena secara logis.',
+            formula: 'Generic Structure: Thesis (Pernyataan pendapat) → Arguments (Alasan & bukti) → Reiteration (Penegasan ulang)'
+          }
+        ],
+        tip: 'Trik Lantip: Pada Conditional Type 2, to be untuk semua subjek (I, he, she, it, they) selalu menggunakan "were", bukan "was"!',
+        examples: [
+          {
+            question: 'Lengkapi kalimat berikut: "If I _____ you, I would accept the scholarship offer."',
+            steps: [
+              'Perhatikan induk kalimat (main clause): "I would accept..." menggunakan pola would + V1.',
+              'Pola tersebut menandakan Conditional Sentence Type 2 (pengandaian saat ini).',
+              'Dalam aturan tata bahasa baku Conditional Type 2, to be yang digunakan adalah "were".'
+            ],
+            answer: 'If I were you, I would accept the scholarship offer.'
+          }
+        ]
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. BANK SOAL LENGKAP: 150 NOMOR (30 SOAL PER MAPEL × 5 MAPEL, KELAS 7–12)
+     * ============================================================================
+     */
+    const QUESTION_BANK = [
+      // ==================== MATEMATIKA (30 SOAL: mat-01 s.d. mat-30) ====================
+      { id: 'mat-01', subject: 'matematika', grade: 7, topic: 'Bilangan Bulat', question: 'Hasil dari (-18) + 24 : (-3) × 2 adalah ...', options: ['-34', '-2', '2', '34'], answer: 0, explanation: 'Langkah 1: Dahulukan operasi pembagian dan perkalian dari kiri ke kanan: 24 : (-3) = -8, lalu (-8) × 2 = -16.\nLangkah 2: Jumlahkan dengan (-18): (-18) + (-16) = -34.' },
+      { id: 'mat-02', subject: 'matematika', grade: 7, topic: 'Persamaan Linear Satu Variabel', question: 'Nilai x yang memenuhi persamaan 3(2x - 4) = 4x + 6 adalah ...', options: ['9', '6', '3', '-3'], answer: 0, explanation: 'Langkah 1: Jabarkan ruas kiri: 6x - 12 = 4x + 6.\nLangkah 2: Kumpulkan suku sejenis: 6x - 4x = 6 + 12 → 2x = 18.\nLangkah 3: Bagi kedua ruas dengan 2 diperoleh x = 9.' },
+      { id: 'mat-03', subject: 'matematika', grade: 7, topic: 'Perbandingan Berbalik Nilai', question: 'Suatu pekerjaan dapat diselesaikan oleh 12 orang dalam waktu 20 hari. Jika pekerjaan harus selesai dalam 15 hari, tambahan pekerja yang dibutuhkan adalah ...', options: ['4 orang', '6 orang', '16 orang', '8 orang'], answer: 0, explanation: 'Langkah 1: Gunakan perbandingan berbalik nilai: 12 × 20 = P × 15.\nLangkah 2: 240 = 15P → P = 240 / 15 = 16 pekerja.\nLangkah 3: Tambahan pekerja = 16 - 12 = 4 orang.' },
+      { id: 'mat-04', subject: 'matematika', grade: 7, topic: 'Aritmetika Sosial', question: 'Sebuah jaket berharga Rp250.000 mendapat diskon 20%. Harga yang harus dibayar setelah diskon adalah ...', options: ['Rp200.000', 'Rp220.000', 'Rp180.000', 'Rp230.000'], answer: 0, explanation: 'Langkah 1: Hitung besar diskon = 20% × Rp250.000 = Rp50.000.\nLangkah 2: Harga bayar = Rp250.000 - Rp50.000 = Rp200.000.' },
+      { id: 'mat-05', subject: 'matematika', grade: 7, topic: 'Sudut & Garis', question: 'Besar penyiku suatu sudut adalah 32°. Besar pelurus sudut tersebut adalah ...', options: ['122°', '58°', '148°', '112°'], answer: 0, explanation: 'Langkah 1: Dua sudut berpenyiku jumlahnya 90°, maka besar sudut = 90° - 32° = 58°.\nLangkah 2: Dua sudut berpelurus jumlahnya 180°, maka pelurusnya = 180° - 58° = 122°.' },
+
+      { id: 'mat-06', subject: 'matematika', grade: 8, topic: 'Teorema Pythagoras', question: 'Sebuah segitiga siku-siku memiliki panjang sisi miring 25 cm dan salah satu sisi penyikunya 7 cm. Panjang sisi penyiku lainnya adalah ...', options: ['24 cm', '18 cm', '20 cm', '22 cm'], answer: 0, explanation: 'Langkah 1: Gunakan Teorema Pythagoras: b = √(c² - a²).\nLangkah 2: b = √(25² - 7²) = √(625 - 49) = √576 = 24 cm.' },
+      { id: 'mat-07', subject: 'matematika', grade: 8, topic: 'SPLDV', question: 'Jika x dan y adalah penyelesaian dari 2x + y = 13 dan x - y = 2, maka nilai dari x + 2y adalah ...', options: ['11', '8', '13', '9'], answer: 0, explanation: 'Langkah 1: Jumlahkan kedua persamaan: (2x + x) + (y - y) = 13 + 2 → 3x = 15 → x = 5.\nLangkah 2: Substitusi x = 5 ke x - y = 2 → 5 - y = 2 → y = 3.\nLangkah 3: Hitung x + 2y = 5 + 2(3) = 11.' },
+      { id: 'mat-08', subject: 'matematika', grade: 8, topic: 'Lingkaran', question: 'Keliling sebuah lingkaran dengan jari-jari 14 cm (π = 22/7) adalah ...', options: ['88 cm', '44 cm', '154 cm', '616 cm'], answer: 0, explanation: 'Langkah 1: Gunakan rumus keliling lingkaran K = 2 × π × r.\nLangkah 2: K = 2 × (22/7) × 14 = 2 × 22 × 2 = 88 cm.' },
+      { id: 'mat-09', subject: 'matematika', grade: 8, topic: 'Gradien Garis', question: 'Gradien garis yang melalui titik A(2, -3) dan B(6, 5) adalah ...', options: ['2', '-2', '1/2', '-1/2'], answer: 0, explanation: 'Langkah 1: Gunakan rumus gradien m = (y₂ - y₁) / (x₂ - x₁).\nLangkah 2: m = (5 - (-3)) / (6 - 2) = 8 / 4 = 2.' },
+      { id: 'mat-10', subject: 'matematika', grade: 8, topic: 'Statistika', question: 'Nilai rata-rata dari data 6, 8, 7, 9, 10, 8 adalah ...', options: ['8', '7,5', '8,5', '9'], answer: 0, explanation: 'Langkah 1: Jumlahkan seluruh data = 6 + 8 + 7 + 9 + 10 + 8 = 48.\nLangkah 2: Bagi dengan banyaknya data (6) = 48 / 6 = 8.' },
+
+      { id: 'mat-11', subject: 'matematika', grade: 9, topic: 'Bilangan Berpangkat', question: 'Hasil dari (2³ × 2⁴) : 2⁵ adalah ...', options: ['4', '8', '2', '16'], answer: 0, explanation: 'Langkah 1: Gunakan sifat eksponen aᵐ × aⁿ = aᵐ⁺ⁿ dan aᵐ : aⁿ = aᵐ⁻ⁿ.\nLangkah 2: 2^(3 + 4 - 5) = 2² = 4.' },
+      { id: 'mat-12', subject: 'matematika', grade: 9, topic: 'Bentuk Akar', question: 'Bentuk sederhana dari √75 + 2√12 - √27 adalah ...', options: ['6√3', '5√3', '4√3', '7√3'], answer: 0, explanation: 'Langkah 1: Sederhanakan tiap akar: √75 = 5√3, 2√12 = 2(2√3) = 4√3, dan √27 = 3√3.\nLangkah 2: Operasikan koefisiennya: (5 + 4 - 3)√3 = 6√3.' },
+      { id: 'mat-13', subject: 'matematika', grade: 9, topic: 'Persamaan Kuadrat', question: 'Jika x₁ dan x₂ adalah akar-akar persamaan kuadrat x² - 7x + 10 = 0, nilai dari x₁ + x₂ adalah ...', options: ['7', '-7', '10', '-10'], answer: 0, explanation: 'Langkah 1: Dari ax² + bx + c = 0, didapat a = 1, b = -7, c = 10.\nLangkah 2: Gunakan rumus jumlah akar x₁ + x₂ = -b/a = -(-7)/1 = 7.' },
+      { id: 'mat-14', subject: 'matematika', grade: 9, topic: 'Bangun Ruang Sisi Lengkung', question: 'Sebuah tabung memiliki jari-jari alas 7 cm dan tinggi 10 cm (π = 22/7). Volume tabung tersebut adalah ...', options: ['1.540 cm³', '440 cm³', '770 cm³', '3.080 cm³'], answer: 0, explanation: 'Langkah 1: Gunakan rumus volume tabung V = π × r² × t.\nLangkah 2: V = (22/7) × 7 × 7 × 10 = 154 × 10 = 1.540 cm³.' },
+      { id: 'mat-15', subject: 'matematika', grade: 9, topic: 'Transformasi Geometri', question: 'Bayangan titik P(4, -5) jika dicerminkan terhadap sumbu X adalah ...', options: ['(4, 5)', '(-4, -5)', '(-4, 5)', '(-5, 4)'], answer: 0, explanation: 'Langkah 1: Pencerminan titik (x, y) terhadap sumbu X menghasilkan bayangan (x, -y).\nLangkah 2: Maka P(4, -5) menjadi P′(4, -(-5)) = (4, 5).' },
+
+      { id: 'mat-16', subject: 'matematika', grade: 10, topic: 'Logaritma', question: 'Nilai dari ²log 16 + ³log 27 - ⁵log 25 adalah ...', options: ['5', '7', '3', '6'], answer: 0, explanation: 'Langkah 1: ²log 16 = ²log 2⁴ = 4.\nLangkah 2: ³log 27 = ³log 3³ = 3, dan ⁵log 25 = ⁵log 5² = 2.\nLangkah 3: Hitung 4 + 3 - 2 = 5.' },
+      { id: 'mat-17', subject: 'matematika', grade: 10, topic: 'Barisan Aritmetika', question: 'Suku ke-15 dari barisan aritmetika 3, 7, 11, 15, ... adalah ...', options: ['59', '55', '63', '60'], answer: 0, explanation: 'Langkah 1: Diketahui suku pertama a = 3 dan beda b = 7 - 3 = 4.\nLangkah 2: Gunakan U₁₅ = a + 14b = 3 + 14(4) = 3 + 56 = 59.' },
+      { id: 'mat-18', subject: 'matematika', grade: 10, topic: 'Deret Geometri', question: 'Jumlah 4 suku pertama dari deret geometri 2 + 6 + 18 + ... adalah ...', options: ['80', '54', '82', '78'], answer: 0, explanation: 'Langkah 1: Diketahui a = 2 dan rasio r = 6/2 = 3.\nLangkah 2: S₄ = a(r⁴ - 1) / (r - 1) = 2(3⁴ - 1) / (3 - 1) = 2(81 - 1) / 2 = 80.' },
+      { id: 'mat-19', subject: 'matematika', grade: 10, topic: 'Trigonometri Dasar', question: 'Nilai dari sin 30° + cos 60° - tan 45° adalah ...', options: ['0', '1', '1/2', '-1'], answer: 0, explanation: 'Langkah 1: Substitusikan nilai sudut istimewa: sin 30° = 1/2, cos 60° = 1/2, tan 45° = 1.\nLangkah 2: 1/2 + 1/2 - 1 = 1 - 1 = 0.' },
+      { id: 'mat-20', subject: 'matematika', grade: 10, topic: 'Vektor', question: 'Diketahui vektor a = (3, -4). Panjang (modulus) vektor a adalah ...', options: ['5', '7', '1', '25'], answer: 0, explanation: 'Langkah 1: Gunakan rumus panjang vektor |a| = √(x² + y²).\nLangkah 2: |a| = √(3² + (-4)²) = √(9 + 16) = √25 = 5.' },
+
+      { id: 'mat-21', subject: 'matematika', grade: 11, topic: 'Matriks', question: 'Determinan dari matriks A = [[4, 3], [2, 5]] adalah ...', options: ['14', '26', '-14', '6'], answer: 0, explanation: 'Langkah 1: Determinan matriks 2×2 [[a, b], [c, d]] adalah ad - bc.\nLangkah 2: det(A) = (4 × 5) - (3 × 2) = 20 - 6 = 14.' },
+      { id: 'mat-22', subject: 'matematika', grade: 11, topic: 'Komposisi Fungsi', question: 'Diketahui f(x) = 2x + 1 dan g(x) = x - 3. Nilai dari (f ∘ g)(5) adalah ...', options: ['5', '8', '7', '11'], answer: 0, explanation: 'Langkah 1: Hitung terlebih dahulu g(5) = 5 - 3 = 2.\nLangkah 2: Substitusikan ke fungsi f: f(g(5)) = f(2) = 2(2) + 1 = 5.' },
+      { id: 'mat-23', subject: 'matematika', grade: 11, topic: 'Limit Fungsi Aljabar', question: 'Nilai dari lim (x→2) (x² - 4) / (x - 2) adalah ...', options: ['4', '2', '0', '8'], answer: 0, explanation: 'Langkah 1: Faktorkan pembilang: x² - 4 = (x - 2)(x + 2).\nLangkah 2: Sederhanakan faktor (x - 2), tersisa lim (x→2) (x + 2).\nLangkah 3: Substitusi x = 2 → 2 + 2 = 4.' },
+      { id: 'mat-24', subject: 'matematika', grade: 11, topic: 'Persamaan Lingkaran', question: 'Persamaan lingkaran yang berpusat di O(0, 0) dan berjari-jari 6 adalah ...', options: ['x² + y² = 36', 'x² + y² = 6', 'x² + y² = 12', 'x² - y² = 36'], answer: 0, explanation: 'Langkah 1: Persamaan lingkaran pusat (0, 0) berjari-jari r adalah x² + y² = r².\nLangkah 2: Dengan r = 6, maka x² + y² = 6² = 36.' },
+      { id: 'mat-25', subject: 'matematika', grade: 11, topic: 'Polinomial', question: 'Sisa pembagian polinomial P(x) = x³ - 2x² + 4x - 5 oleh (x - 2) adalah ...', options: ['3', '-3', '5', '11'], answer: 0, explanation: 'Langkah 1: Menurut Teorema Sisa, sisa pembagian P(x) oleh (x - 2) adalah P(2).\nLangkah 2: P(2) = (2)³ - 2(2)² + 4(2) - 5 = 8 - 8 + 8 - 5 = 3.' },
+
+      { id: 'mat-26', subject: 'matematika', grade: 12, topic: 'Turunan Fungsi Aljabar', question: 'Turunan pertama dari f(x) = 4x³ - 5x² + 6x - 8 adalah ...', options: ['12x² - 10x + 6', '12x² - 5x + 6', '4x² - 10x + 6', '12x³ - 10x² + 6x'], answer: 0, explanation: 'Langkah 1: Gunakan rumus turunan a·xⁿ → a·n·xⁿ⁻¹ pada tiap suku.\nLangkah 2: f′(x) = 12x² - 10x + 6.' },
+      { id: 'mat-27', subject: 'matematika', grade: 12, topic: 'Integral Tentu', question: 'Nilai dari ∫₀² (3x² + 2x) dx adalah ...', options: ['12', '10', '16', '8'], answer: 0, explanation: 'Langkah 1: Integralkan fungsi: ∫(3x² + 2x) dx = x³ + x².\nLangkah 2: Evaluasi dari batas 0 sampai 2: (2³ + 2²) - (0³ + 0²) = (8 + 4) - 0 = 12.' },
+      { id: 'mat-28', subject: 'matematika', grade: 12, topic: 'Dimensi Tiga', question: 'Diketahui kubus ABCD.EFGH dengan panjang rusuk 6 cm. Jarak titik A ke titik G (diagonal ruang) adalah ...', options: ['6√3 cm', '6√2 cm', '12 cm', '3√3 cm'], answer: 0, explanation: 'Langkah 1: Diagonal bidang AC = s√2 = 6√2 cm.\nLangkah 2: Diagonal ruang AG = s√3 = 6√3 cm.' },
+      { id: 'mat-29', subject: 'matematika', grade: 12, topic: 'Kaidah Pencacahan', question: 'Banyaknya cara memilih 2 siswa dari 6 siswa untuk menjadi ketua dan wakil ketua kelas adalah ...', options: ['30 cara', '15 cara', '12 cara', '36 cara'], answer: 0, explanation: 'Langkah 1: Karena memperhatikan urutan jabatan (ketua dan wakil), gunakan Permutasi P(6, 2).\nLangkah 2: P(6, 2) = 6! / (6 - 2)! = 6 × 5 = 30 cara.' },
+      { id: 'mat-30', subject: 'matematika', grade: 12, topic: 'Peluang', question: 'Dua buah dadu dilempar undi bersama-sama satu kali. Peluang munculnya mata dadu berjumlah 7 adalah ...', options: ['1/6', '1/12', '5/36', '7/36'], answer: 0, explanation: 'Langkah 1: Ruang sampel dua dadu n(S) = 6 × 6 = 36.\nLangkah 2: Kejadian jumlah 7 ada 6 pasangan: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).\nLangkah 3: Peluang P(A) = 6/36 = 1/6.' },
+
+      // ==================== FISIKA (30 SOAL: fis-01 s.d. fis-30) ====================
+      { id: 'fis-01', subject: 'fisika', grade: 7, topic: 'Besaran & Satuan', question: 'Kelompok besaran di bawah ini yang seluruhnya merupakan besaran pokok dalam Sistem Internasional (SI) adalah ...', options: ['Massa, waktu, kuat arus listrik', 'Panjang, kecepatan, suhu', 'Gaya, massa, waktu', 'Luas, volume, intensitas cahaya'], answer: 0, explanation: 'Langkah 1: Tujuh besaran pokok SI meliputi Panjang (m), Massa (kg), Waktu (s), Suhu (K), Kuat Arus (A), Intensitas Cahaya (cd), dan Jumlah Zat (mol).\nLangkah 2: Kecepatan, gaya, luas, dan volume adalah besaran turunan.' },
+      { id: 'fis-02', subject: 'fisika', grade: 7, topic: 'Konversi Suhu', question: 'Suhu suatu ruangan terukur 25°C. Jika dinyatakan dalam skala Kelvin, suhu ruangan tersebut adalah ...', options: ['298 K', '248 K', '308 K', '273 K'], answer: 0, explanation: 'Langkah 1: Gunakan rumus konversi Celcius ke Kelvin: T(K) = t(°C) + 273.\nLangkah 2: T = 25 + 273 = 298 K.' },
+      { id: 'fis-03', subject: 'fisika', grade: 7, topic: 'Kalor', question: 'Air bermassa 2 kg dipanaskan dari suhu 20°C menjadi 70°C. Jika kalor jenis air 4.200 J/kg°C, kalor yang diperlukan adalah ...', options: ['420.000 J', '210.000 J', '84.000 J', '588.000 J'], answer: 0, explanation: 'Langkah 1: Hitung perubahan suhu ΔT = 70°C - 20°C = 50°C.\nLangkah 2: Gunakan Q = m × c × ΔT = 2 × 4.200 × 50 = 420.000 Joule.' },
+      { id: 'fis-04', subject: 'fisika', grade: 7, topic: 'Gerak Lurus Beraturan', question: 'Sebuah sepeda menempuh jarak 180 meter dalam waktu 30 sekon dengan kecepatan tetap. Kelajuan sepeda tersebut adalah ...', options: ['6 m/s', '5,4 m/s', '60 m/s', '15 m/s'], answer: 0, explanation: 'Langkah 1: Gunakan rumus kelajuan GLB: v = s / t.\nLangkah 2: v = 180 m / 30 s = 6 m/s.' },
+      { id: 'fis-05', subject: 'fisika', grade: 7, topic: 'Massa Jenis', question: 'Sebuah kubus logam memiliki massa 400 gram dan volume 50 cm³. Massa jenis logam tersebut adalah ...', options: ['8 g/cm³', '20 g/cm³', '0,125 g/cm³', '80 g/cm³'], answer: 0, explanation: 'Langkah 1: Gunakan rumus massa jenis ρ = m / V.\nLangkah 2: ρ = 400 g / 50 cm³ = 8 g/cm³.' },
+
+      { id: 'fis-06', subject: 'fisika', grade: 8, topic: 'Hukum Newton', question: 'Benda bermassa 5 kg dikenai gaya sebesar 30 N. Percepatan yang dialami benda tersebut adalah ...', options: ['6 m/s²', '150 m/s²', '25 m/s²', '0,16 m/s²'], answer: 0, explanation: 'Langkah 1: Gunakan Hukum II Newton a = F / m.\nLangkah 2: a = 30 N / 5 kg = 6 m/s².' },
+      { id: 'fis-07', subject: 'fisika', grade: 8, topic: 'Usaha & Energi', question: 'Gaya sebesar 50 N mendorong meja sehingga berpindah sejauh 4 meter searah gaya. Besar usaha yang dilakukan adalah ...', options: ['200 Joule', '12,5 Joule', '54 Joule', '100 Joule'], answer: 0, explanation: 'Langkah 1: Gunakan rumus usaha W = F × s.\nLangkah 2: W = 50 N × 4 m = 200 Joule.' },
+      { id: 'fis-08', subject: 'fisika', grade: 8, topic: 'Tekanan Hidrostatis', question: 'Seekor ikan berada pada kedalaman 2 meter di dalam kolam air (ρ = 1.000 kg/m³, g = 10 m/s²). Tekanan hidrostatis yang dialami ikan adalah ...', options: ['20.000 Pa', '2.000 Pa', '5.000 Pa', '200.000 Pa'], answer: 0, explanation: 'Langkah 1: Gunakan rumus Ph = ρ × g × h.\nLangkah 2: Ph = 1.000 × 10 × 2 = 20.000 Pa.' },
+      { id: 'fis-09', subject: 'fisika', grade: 8, topic: 'Getaran & Gelombang', question: 'Sebuah bandul bergetar sebanyak 120 kali dalam waktu 1 menit. Frekuensi getaran bandul adalah ...', options: ['2 Hz', '0,5 Hz', '120 Hz', '60 Hz'], answer: 0, explanation: 'Langkah 1: Ubah waktu ke sekon: t = 1 menit = 60 sekon.\nLangkah 2: Hitung frekuensi f = n / t = 120 / 60 = 2 Hz.' },
+      { id: 'fis-10', subject: 'fisika', grade: 8, topic: 'Cahaya & Cermin', question: 'Sifat bayangan yang dibentuk oleh cermin datar adalah ...', options: ['Maya, tegak, sama besar', 'Nyata, terbalik, diperkecil', 'Maya, terbalik, sama besar', 'Nyata, tegak, diperbesar'], answer: 0, explanation: 'Langkah 1: Cermin datar memantulkan sinar sejajar sehingga perpotongan sinar pantul berada di belakang cermin (maya).\nLangkah 2: Sifat bayangannya selalu maya, tegak, dan sama besar dengan benda.' },
+
+      { id: 'fis-11', subject: 'fisika', grade: 9, topic: 'Listrik Dinamis (Hukum Ohm)', question: 'Sebuah hambatan 15 Ω dihubungkan dengan sumber tegangan 30 Volt. Kuat arus listrik yang mengalir adalah ...', options: ['2 A', '0,5 A', '450 A', '15 A'], answer: 0, explanation: 'Langkah 1: Gunakan Hukum Ohm I = V / R.\nLangkah 2: I = 30 V / 15 Ω = 2 Ampere.' },
+      { id: 'fis-12', subject: 'fisika', grade: 9, topic: 'Rangkaian Hambatan', question: 'Tiga buah resistor masing-masing bernilai 4 Ω, 6 Ω, dan 10 Ω disusun secara seri. Hambatan penggantinya adalah ...', options: ['20 Ω', '2 Ω', '10 Ω', '240 Ω'], answer: 0, explanation: 'Langkah 1: Pada rangkaian seri, hambatan total merupakan jumlah seluruh hambatan: Rs = R₁ + R₂ + R₃.\nLangkah 2: Rs = 4 + 6 + 10 = 20 Ω.' },
+      { id: 'fis-13', subject: 'fisika', grade: 9, topic: 'Energi & Daya Listrik', question: 'Lampu listrik bertuliskan 60 W / 220 V menyala selama 5 jam. Energi listrik yang digunakan lampu tersebut adalah ...', options: ['0,3 kWh', '300 kWh', '12 kWh', '3 kWh'], answer: 0, explanation: 'Langkah 1: Hitung energi dalam Watt-jam: W = P × t = 60 W × 5 jam = 300 Wh.\nLangkah 2: Konversi ke kWh dengan membagi 1.000: 300 / 1.000 = 0,3 kWh.' },
+      { id: 'fis-14', subject: 'fisika', grade: 9, topic: 'Listrik Statis', question: 'Dua muatan listrik sejenis didekatkan pada jarak r sehingga terjadi gaya tolak F. Jika jaraknya diperbesar menjadi 2r, besar gaya tolaknya menjadi ...', options: ['1/4 F', '1/2 F', '2 F', '4 F'], answer: 0, explanation: 'Langkah 1: Menurut Hukum Coulomb, gaya listrik berbanding terbalik dengan kuadrat jarak (F ∝ 1/r²).\nLangkah 2: Jika r menjadi 2r, maka F′ = F / (2)² = 1/4 F.' },
+      { id: 'fis-15', subject: 'fisika', grade: 9, topic: 'Transformator', question: 'Sebuah transformator ideal memiliki lilitan primer 500 lilitan dan lilitan sekunder 100 lilitan. Jika tegangan primer 220 V, tegangan sekundernya adalah ...', options: ['44 V', '1.100 V', '22 V', '110 V'], answer: 0, explanation: 'Langkah 1: Gunakan perbandingan trafo ideal: Vp / Vs = Np / Ns.\nLangkah 2: 220 / Vs = 500 / 100 → 220 / Vs = 5 → Vs = 220 / 5 = 44 Volt.' },
+
+      { id: 'fis-16', subject: 'fisika', grade: 10, topic: 'GLBB & Gerak Jatuh Bebas', question: 'Sebuah batu dijatuhkan bebas dari ketinggian 20 meter di atas tanah (g = 10 m/s²). Kecepatan batu saat menyentuh tanah adalah ...', options: ['20 m/s', '10 m/s', '40 m/s', '200 m/s'], answer: 0, explanation: 'Langkah 1: Pada gerak jatuh bebas (v₀ = 0), berlaku v = √(2 × g × h).\nLangkah 2: v = √(2 × 10 × 20) = √400 = 20 m/s.' },
+      { id: 'fis-17', subject: 'fisika', grade: 10, topic: 'Gerak Melingkar', question: 'Sebuah roda berputar dengan frekuensi 5 Hz. Kecepatan sudut (ω) roda tersebut adalah ...', options: ['10π rad/s', '5π rad/s', '2,5π rad/s', '20π rad/s'], answer: 0, explanation: 'Langkah 1: Gunakan rumus kecepatan sudut ω = 2 × π × f.\nLangkah 2: ω = 2 × π × 5 = 10π rad/s.' },
+      { id: 'fis-18', subject: 'fisika', grade: 10, topic: 'Momentum & Impuls', question: 'Bola bermassa 0,5 kg bergerak dengan kecepatan 8 m/s. Besar momentum bola tersebut adalah ...', options: ['4 kg·m/s', '16 kg·m/s', '8,5 kg·m/s', '2 kg·m/s'], answer: 0, explanation: 'Langkah 1: Gunakan rumus momentum linear p = m × v.\nLangkah 2: p = 0,5 kg × 8 m/s = 4 kg·m/s.' },
+      { id: 'fis-19', subject: 'fisika', grade: 10, topic: 'Energi Potensial', question: 'Kelapa bermassa 2 kg berada pada pohon setinggi 8 meter (g = 10 m/s²). Energi potensial gravitasi kelapa adalah ...', options: ['160 J', '80 J', '16 J', '320 J'], answer: 0, explanation: 'Langkah 1: Gunakan rumus Ep = m × g × h.\nLangkah 2: Ep = 2 × 10 × 8 = 160 Joule.' },
+      { id: 'fis-20', subject: 'fisika', grade: 10, topic: 'Angka Penting', question: 'Hasil pengukuran panjang pelat logam adalah 0,0450 meter. Banyaknya angka penting pada hasil pengukuran tersebut adalah ...', options: ['3 angka penting', '4 angka penting', '5 angka penting', '2 angka penting'], answer: 0, explanation: 'Langkah 1: Angka nol di sebelah kiri angka bukan nol pertama (0,0...) bukan angka penting.\nLangkah 2: Angka 4, 5, dan angka nol di sebelah kanan desimal (0) adalah angka penting, sehingga total ada 3 angka penting.' },
+
+      { id: 'fis-21', subject: 'fisika', grade: 11, topic: 'Elastisitas (Hukum Hooke)', question: 'Sebuah pegas memiliki konstanta 200 N/m ditarik sehingga bertambah panjang 5 cm. Besar gaya tarik pegas tersebut adalah ...', options: ['10 N', '1.000 N', '40 N', '1 N'], answer: 0, explanation: 'Langkah 1: Ubah pertambahan panjang Δx = 5 cm = 0,05 m.\nLangkah 2: Gunakan Hukum Hooke F = k × Δx = 200 × 0,05 = 10 N.' },
+      { id: 'fis-22', subject: 'fisika', grade: 11, topic: 'Fluida Dinamis', question: 'Air mengalir dalam pipa yang memiliki luas penampang besar 10 cm² dengan kelajuan 2 m/s menuju penampang kecil 4 cm². Kelajuan air pada penampang kecil adalah ...', options: ['5 m/s', '0,8 m/s', '8 m/s', '2,5 m/s'], answer: 0, explanation: 'Langkah 1: Gunakan Azas Kontinuitas A₁ × v₁ = A₂ × v₂.\nLangkah 2: 10 × 2 = 4 × v₂ → 20 = 4 v₂ → v₂ = 5 m/s.' },
+      { id: 'fis-23', subject: 'fisika', grade: 11, topic: 'Termodinamika', question: 'Suatu gas menyerap kalor sebesar 500 J dan melakukan usaha luar sebesar 200 J. Perubahan energi dalam gas adalah ...', options: ['300 J', '700 J', '-300 J', '250 J'], answer: 0, explanation: 'Langkah 1: Gunakan Hukum I Termodinamika: ΔU = Q - W.\nLangkah 2: Karena menyerap kalor Q = +500 J dan melakukan usaha W = +200 J, maka ΔU = 500 - 200 = 300 J.' },
+      { id: 'fis-24', subject: 'fisika', grade: 11, topic: 'Gelombang Berjalan', question: 'Persamaan gelombang berjalan y = 0,04 sin(20πt - 4πx) dengan x dan y dalam meter serta t dalam sekon. Cepat rambat gelombang tersebut adalah ...', options: ['5 m/s', '20 m/s', '4 m/s', '80 m/s'], answer: 0, explanation: 'Langkah 1: Identifikasi ω = 20π rad/s dan bilangan gelombang k = 4π m⁻¹.\nLangkah 2: Cepat rambat gelombang v = ω / k = 20π / 4π = 5 m/s.' },
+      { id: 'fis-25', subject: 'fisika', grade: 11, topic: 'Momen Gaya (Torsi)', question: 'Gaya 25 N bekerja tegak lurus pada ujung batang sepanjang 0,8 m dengan poros di ujung lainnya. Besar momen gaya (torsi) yang timbul adalah ...', options: ['20 N·m', '31,25 N·m', '200 N·m', '12,5 N·m'], answer: 0, explanation: 'Langkah 1: Gunakan rumus torsi τ = F × r × sin 90°.\nLangkah 2: τ = 25 N × 0,8 m × 1 = 20 N·m.' },
+
+      { id: 'fis-26', subject: 'fisika', grade: 12, topic: 'Gaya Lorentz', question: 'Kawat lurus berarus listrik 4 A sepanjang 0,5 m berada tegak lurus dalam medan magnet homogen 0,2 Tesla. Besar gaya Lorentz pada kawat adalah ...', options: ['0,4 N', '4 N', '0,1 N', '1,6 N'], answer: 0, explanation: 'Langkah 1: Gunakan rumus gaya Lorentz F = B × I × L × sin 90°.\nLangkah 2: F = 0,2 × 4 × 0,5 × 1 = 0,4 N.' },
+      { id: 'fis-27', subject: 'fisika', grade: 12, topic: 'Rangkaian RLC Bolak-Balik', question: 'Suatu rangkaian seri R-L-C memiliki hambatan R = 6 Ω, reaktansi induktif XL = 12 Ω, dan reaktansi kapasitif XC = 4 Ω. Impedansi rangkaian tersebut adalah ...', options: ['10 Ω', '14 Ω', '22 Ω', '8 Ω'], answer: 0, explanation: 'Langkah 1: Gunakan rumus impedansi Z = √(R² + (XL - XC)²).\nLangkah 2: Z = √(6² + (12 - 4)²) = √(36 + 64) = √100 = 10 Ω.' },
+      { id: 'fis-28', subject: 'fisika', grade: 12, topic: 'Efek Fotolistrik', question: 'Peristiwa terlepasnya elektron dari permukaan logam ketika disinari gelombang elektromagnetik berfrekuensi tinggi disebut ...', options: ['Efek fotolistrik', 'Efek Doppler', 'Difraksi cahaya', 'Interferensi konstruktif'], answer: 0, explanation: 'Langkah 1: Efek fotolistrik terjadi saat foton dengan energi h·f melebihi fungsi kerja logam (W₀) sehingga elektron terlepas.' },
+      { id: 'fis-29', subject: 'fisika', grade: 12, topic: 'Radioaktivitas', question: 'Suatu unsur radioaktif memiliki waktu paruh 4 tahun. Jika massa awal unsur 80 gram, massa unsur yang tersisa setelah 12 tahun adalah ...', options: ['10 gram', '20 gram', '5 gram', '40 gram'], answer: 0, explanation: 'Langkah 1: Hitung banyaknya peluruhan n = t / T½ = 12 / 4 = 3 kali.\nLangkah 2: Massa sisa Nt = N₀ × (1/2)ⁿ = 80 × (1/2)³ = 80 × 1/8 = 10 gram.' },
+      { id: 'fis-30', subject: 'fisika', grade: 12, topic: 'Kapasitor', question: 'Dua buah kapasitor masing-masing 6 μF dan 3 μF dirangkai secara seri. Kapasitas pengganti rangkaian tersebut adalah ...', options: ['2 μF', '9 μF', '4,5 μF', '18 μF'], answer: 0, explanation: 'Langkah 1: Untuk kapasitor seri, berlaku 1/Cs = 1/C₁ + 1/C₂.\nLangkah 2: 1/Cs = 1/6 + 1/3 = 3/6 = 1/2 → Cs = 2 μF.' },
+
+      // ==================== KIMIA (30 SOAL: kim-01 s.d. kim-30) ====================
+      { id: 'kim-01', subject: 'kimia', grade: 7, topic: 'Unsur, Senyawa & Campuran', question: 'Di antara zat berikut yang tergolong senyawa adalah ...', options: ['Air murni (H₂O)', 'Gas oksigen (O₂)', 'Emas murni (Au)', 'Air laut'], answer: 0, explanation: 'Langkah 1: O₂ dan Au adalah unsur karena tersusun atas satu jenis atom.\nLangkah 2: Air laut adalah campuran. Air murni (H₂O) adalah senyawa karena terbentuk dari reaksi kimia unsur H dan O.' },
+      { id: 'kim-02', subject: 'kimia', grade: 7, topic: 'Pemisahan Campuran', question: 'Metode pemisahan campuran yang paling tepat untuk memperoleh air tawar murni dari air laut berdasarkan perbedaan titik didih adalah ...', options: ['Distilasi (penyulingan)', 'Filtrasi (penyaringan)', 'Kromatografi', 'Sublimasi'], answer: 0, explanation: 'Langkah 1: Distilasi memisahkan zat cair berdasarkan perbedaan titik didih dengan cara menguapkan lalu mengembunkannya kembali.' },
+      { id: 'kim-03', subject: 'kimia', grade: 7, topic: 'Asam, Basa & Garam', question: 'Larutan sabun diuji menggunakan kertas lakmus merah dan lakmus biru. Perubahan warna yang terjadi adalah ...', options: ['Lakmus merah menjadi biru, lakmus biru tetap biru', 'Lakmus biru menjadi merah, lakmus merah tetap merah', 'Kedua lakmus menjadi merah', 'Kedua lakmus tidak berubah warna'], answer: 0, explanation: 'Langkah 1: Larutan sabun bersifat basa (pH > 7).\nLangkah 2: Larutan basa mengubah kertas lakmus merah menjadi biru dan mempertahankan warna lakmus biru.' },
+      { id: 'kim-04', subject: 'kimia', grade: 7, topic: 'Perubahan Fisika & Kimia', question: 'Peristiwa berikut yang merupakan contoh perubahan kimia adalah ...', options: ['Besi berkarat di udara lembap', 'Es batu mencair di suhu ruang', 'Gula larut dalam air hangat', 'Kapur barus menyublim'], answer: 0, explanation: 'Langkah 1: Besi berkarat menghasilkan zat baru yaitu oksida besi (Fe₂O₃·xH₂O), sehingga termasuk perubahan kimia.\nLangkah 2: Mencair, melarut, dan menyublim hanya mengubah wujud/bentuk fisik tanpa menghasilkan zat baru.' },
+      { id: 'kim-05', subject: 'kimia', grade: 7, topic: 'Lambang Unsur', question: 'Lambang kimia untuk unsur Natrium, Kalium, dan Besi secara berturut-turut adalah ...', options: ['Na, K, Fe', 'N, Ca, Be', 'Na, Ca, Fe', 'Nt, K, Bs'], answer: 0, explanation: 'Langkah 1: Natrium (Natrium) = Na, Kalium = K, dan Besi (Ferrum) = Fe.' },
+
+      { id: 'kim-06', subject: 'kimia', grade: 8, topic: 'Atom, Ion & Molekul', question: 'Partikel penyusun materi yang merupakan gabungan dari dua atau lebih atom berbeda jenis disebut ...', options: ['Molekul senyawa', 'Molekul unsur', 'Atom netral', 'Kation'], answer: 0, explanation: 'Langkah 1: Gabungan atom sejenis membentuk molekul unsur (seperti O₂), sedangkan gabungan atom berbeda jenis membentuk molekul senyawa (seperti CO₂).' },
+      { id: 'kim-07', subject: 'kimia', grade: 8, topic: 'Zat Aditif Makanan', question: 'Zat aditif sintetis yang sering ditambahkan ke dalam makanan untuk memberikan rasa manis rendah kalori adalah ...', options: ['Aspartam', 'Monosodium glutamat (MSG)', 'Natrium benzoat', 'Tartrazin'], answer: 0, explanation: 'Langkah 1: Aspartam adalah pemanis buatan; MSG adalah penyedap rasa; Natrium benzoat adalah pengawet; Tartrazin adalah pewarna kuning.' },
+      { id: 'kim-08', subject: 'kimia', grade: 8, topic: 'Zat Adiktif', question: 'Zat psikoaktif yang terdapat secara alami di dalam kopi dan teh yang merangsang sistem saraf pusat adalah ...', options: ['Kafein', 'Nikotin', 'Morfin', 'Etanol'], answer: 0, explanation: 'Langkah 1: Kafein ditemukan pada biji kopi dan daun teh, sedangkan nikotin terdapat pada tembakau.' },
+      { id: 'kim-09', subject: 'kimia', grade: 8, topic: 'Bahan Kimia Rumah Tangga', question: 'Bahan aktif utama yang umum digunakan pada produk pemutih pakaian adalah ...', options: ['Natrium hipoklorit (NaClO)', 'Asam sulfat (H₂SO₄)', 'Natrium klorida (NaCl)', 'Kalsium karbonat (CaCO₃)'], answer: 0, explanation: 'Langkah 1: Natrium hipoklorit (NaClO) bersifat oksidator kuat yang efektif menghilangkan noda warna pada pakaian.' },
+      { id: 'kim-10', subject: 'kimia', grade: 8, topic: 'Derajat Keasaman (pH)', question: 'Air perasan jeruk nipis memiliki nilai pH sekitar 2,5. Hal ini menunjukkan bahwa air jeruk bersifat ...', options: ['Asam', 'Basa kuat', 'Netral', 'Basa lemah'], answer: 0, explanation: 'Langkah 1: Skala pH < 7 menunjukkan sifat asam, pH = 7 netral, dan pH > 7 basa.' },
+
+      { id: 'kim-11', subject: 'kimia', grade: 9, topic: 'Partikel Penyusun Atom', question: 'Partikel subatomik yang bermuatan positif dan terletak di dalam inti atom adalah ...', options: ['Proton', 'Elektron', 'Neutron', 'Positron'], answer: 0, explanation: 'Langkah 1: Inti atom tersusun atas proton (bermuatan +1) dan neutron (tidak bermuatan/netral), sedangkan elektron (-1) mengelilingi inti.' },
+      { id: 'kim-12', subject: 'kimia', grade: 9, topic: 'Konfigurasi Elektron Kulit', question: 'Konfigurasi elektron berdasarkan kulit K, L, M untuk atom Klorin (nomor atom 17) adalah ...', options: ['2, 8, 7', '2, 7, 8', '2, 8, 8', '2, 10, 5'], answer: 0, explanation: 'Langkah 1: Kulit K maksimal berisi 2 elektron, kulit L maksimal 8 elektron.\nLangkah 2: Sisa elektron ditempatkan di kulit M: 17 - 2 - 8 = 7 elektron → 2, 8, 7.' },
+      { id: 'kim-13', subject: 'kimia', grade: 9, topic: 'Pembentukan Ion', question: 'Atom Magnesium (nomor atom 12) mencapai kestabilan oktet dengan cara ...', options: ['Melepaskan 2 elektron membentuk ion Mg²⁺', 'Menangkap 2 elektron membentuk ion Mg²⁻', 'Melepaskan 1 elektron membentuk ion Mg⁺', 'Menangkap 6 elektron membentuk ion Mg⁶⁻'], answer: 0, explanation: 'Langkah 1: Konfigurasi elektron Mg (12) = 2, 8, 2.\nLangkah 2: Atom melepas 2 elektron valensinya agar kulit terluar terisi 8 elektron, sehingga bermuatan +2 (Mg²⁺).' },
+      { id: 'kim-14', subject: 'kimia', grade: 9, topic: 'Ikatan Kimia', question: 'Ikatan kimia yang terbentuk akibat serah terima elektron antara atom logam dan atom nonlogam disebut ...', options: ['Ikatan ion', 'Ikatan kovalen', 'Ikatan logam', 'Ikatan hidrogen'], answer: 0, explanation: 'Langkah 1: Atom logam melepas elektron membentuk kation, dan atom nonlogam menerima elektron membentuk anion sehingga terjadi gaya tarik elektrostatis (ikatan ion).' },
+      { id: 'kim-15', subject: 'kimia', grade: 9, topic: 'Sifat Fisika & Kimia Bahan', question: 'Logam tembaga banyak digunakan sebagai kabel listrik karena memiliki sifat ...', options: ['Konduktor listrik yang baik dan ulet', 'Isolator panas yang sangat kuat', 'Rapuh dan mudah patah', 'Titik leleh sangat rendah'], answer: 0, explanation: 'Langkah 1: Tembaga memiliki elektron bebas pada ikatan logamnya sehingga sangat baik menghantarkan listrik (konduktor) dan mudah ditarik menjadi kawat (ulet).' },
+
+      { id: 'kim-16', subject: 'kimia', grade: 10, topic: 'Sistem Periodik Unsur', question: 'Unsur X memiliki konfigurasi elektron 1s² 2s² 2p⁶ 3s² 3p³. Dalam sistem periodik modern, unsur X terletak pada ...', options: ['Periode 3, Golongan VA', 'Periode 3, Golongan IIIA', 'Periode 5, Golongan IIIA', 'Periode 2, Golongan VA'], answer: 0, explanation: 'Langkah 1: Nomor kulit terbesar adalah 3, menunjukkan Periode 3.\nLangkah 2: Elektron valensi pada 3s² 3p³ berjumlah 2 + 3 = 5 (blok p), sehingga berada di Golongan VA.' },
+      { id: 'kim-17', subject: 'kimia', grade: 10, topic: 'Hukum Dasar Kimia', question: 'Gas hidrogen bereaksi dengan gas oksigen membentuk air dengan perbandingan massa H : O = 1 : 8. Jika 4 gram hidrogen direaksikan dengan 40 gram oksigen, massa air yang terbentuk adalah ...', options: ['36 gram', '44 gram', '40 gram', '32 gram'], answer: 0, explanation: 'Langkah 1: Berdasarkan Hukum Proust (perbandingan tetap), 4 gram H membutuhkan 4 × 8 = 32 gram O (oksigen tersisa 8 gram).\nLangkah 2: Massa air yang terbentuk = 4 g + 32 g = 36 gram.' },
+      { id: 'kim-18', subject: 'kimia', grade: 10, topic: 'Konsep Mol', question: 'Massa dari 0,5 mol gas karbon dioksida (CO₂) dengan Ar C = 12 dan O = 16 adalah ...', options: ['22 gram', '44 gram', '11 gram', '88 gram'], answer: 0, explanation: 'Langkah 1: Hitung Mr CO₂ = 12 + 2(16) = 44 g/mol.\nLangkah 2: Massa = mol × Mr = 0,5 × 44 = 22 gram.' },
+      { id: 'kim-19', subject: 'kimia', grade: 10, topic: 'Tata Nama Senyawa', question: 'Nama kimia yang tepat untuk senyawa dengan rumus Fe₂O₃ adalah ...', options: ['Besi(III) oksida', 'Besi(II) oksida', 'Dibesi trioksida', 'Besi oksida'], answer: 0, explanation: 'Langkah 1: Bilangan oksidasi O = -2, maka 2(biloks Fe) + 3(-2) = 0 → biloks Fe = +3.\nLangkah 2: Karena besi termasuk logam transisi, tata nama IUPAC-nya adalah Besi(III) oksida.' },
+      { id: 'kim-20', subject: 'kimia', grade: 10, topic: 'Volume Molar Gas (STP)', question: 'Pada keadaan standar (STP, 0°C 1 atm), volume dari 0,25 mol gas nitrogen (N₂) adalah ...', options: ['5,6 liter', '22,4 liter', '11,2 liter', '2,24 liter'], answer: 0, explanation: 'Langkah 1: Pada kondisi STP, 1 mol gas menempati volume 22,4 liter.\nLangkah 2: V = 0,25 × 22,4 L = 5,6 liter.' },
+
+      { id: 'kim-21', subject: 'kimia', grade: 11, topic: 'Termokimia', question: 'Reaksi kimia yang melepaskan kalor dari sistem ke lingkungan sehingga suhu lingkungan naik dan ΔH bernilai negatif disebut ...', options: ['Reaksi eksoterm', 'Reaksi endoterm', 'Reaksi disproporsionasi', 'Reaksi netralisasi'], answer: 0, explanation: 'Langkah 1: Reaksi eksoterm melepas kalor ke lingkungan (ΔH < 0), sedangkan endoterm menyerap kalor (ΔH > 0).' },
+      { id: 'kim-22', subject: 'kimia', grade: 11, topic: 'Laju Reaksi', question: 'Faktor berikut yang TIDAK mempercepat laju suatu reaksi kimia adalah ...', options: ['Memperbesar ukuran partikel zat padat', 'Menaikkan suhu reaksi', 'Menambahkan katalis yang sesuai', 'Memperbesar konsentrasi pereaksi'], answer: 0, explanation: 'Langkah 1: Memperbesar ukuran partikel justru memperkecil luas permukaan bidang sentuh, sehingga tumbukan efektif berkurang dan reaksi melambat.' },
+      { id: 'kim-23', subject: 'kimia', grade: 11, topic: 'Kesetimbangan Kimia', question: 'Rumus tetapan kesetimbangan konsentrasi (Kc) untuk reaksi heterogen CaCO₃(s) ⇌ CaO(s) + CO₂(g) adalah ...', options: ['Kc = [CO₂]', 'Kc = [CaO][CO₂] / [CaCO₃]', 'Kc = 1 / [CO₂]', 'Kc = [CaCO₃] / [CO₂]'], answer: 0, explanation: 'Langkah 1: Dalam persamaan Kc, hanya zat berfase gas (g) dan larutan (aq) yang diperhitungkan.\nLangkah 2: Zat padat (s) diabaikan karena konsentrasinya tetap, sehingga Kc = [CO₂].' },
+      { id: 'kim-24', subject: 'kimia', grade: 11, topic: 'Asam Basa (pH)', question: 'Nilai pH dari 100 mL larutan NaOH 0,01 M adalah ...', options: ['12', '2', '13', '11'], answer: 0, explanation: 'Langkah 1: NaOH adalah basa kuat bervalensi 1, maka [OH⁻] = 0,01 M = 10⁻² M.\nLangkah 2: pOH = -log(10⁻²) = 2.\nLangkah 3: pH = 14 - pOH = 14 - 2 = 12.' },
+      { id: 'kim-25', subject: 'kimia', grade: 11, topic: 'Larutan Penyangga', question: 'Campuran larutan di bawah ini yang dapat membentuk sistem larutan penyangga (buffer) adalah ...', options: ['CH₃COOH dan CH₃COONa', 'HCl dan NaCl', 'NaOH dan NaCl', 'H₂SO₄ dan K₂SO₄'], answer: 0, explanation: 'Langkah 1: Larutan penyangga asam tersusun atas asam lemah (CH₃COOH) dan basa konjugasinya dari garam (CH₃COONa).' },
+
+      { id: 'kim-26', subject: 'kimia', grade: 12, topic: 'Sifat Koligatif Larutan', question: 'Zat terlarut nonelektrolit sebanyak 0,5 mol dilarutkan dalam 250 gram air (Kf air = 1,86 °C/m). Penurunan titik beku larutan tersebut adalah ...', options: ['3,72 °C', '1,86 °C', '0,93 °C', '7,44 °C'], answer: 0, explanation: 'Langkah 1: Hitung molalitas m = mol / kg pelarut = 0,5 / 0,25 = 2 molal.\nLangkah 2: ΔTf = m × Kf = 2 × 1,86 = 3,72 °C.' },
+      { id: 'kim-27', subject: 'kimia', grade: 12, topic: 'Reaksi Redoks', question: 'Bilangan oksidasi atom Mn dalam ion permanganat (MnO₄⁻) adalah ...', options: ['+7', '+6', '+4', '+2'], answer: 0, explanation: 'Langkah 1: Jumlah biloks seluruh atom dalam ion sama dengan muatannya (-1).\nLangkah 2: biloks Mn + 4(-2) = -1 → biloks Mn - 8 = -1 → biloks Mn = +7.' },
+      { id: 'kim-28', subject: 'kimia', grade: 12, topic: 'Sel Volta', question: 'Diketahui potensial reduksi standar E° Zn²⁺/Zn = -0,76 V dan E° Cu²⁺/Cu = +0,34 V. Potensial sel standar (E°sel) sel Volta tersebut adalah ...', options: ['+1,10 V', '-1,10 V', '+0,42 V', '-0,42 V'], answer: 0, explanation: 'Langkah 1: Katoda (reduksi) memiliki E° lebih besar (Cu = +0,34 V), Anoda (oksidasi) E° lebih kecil (Zn = -0,76 V).\nLangkah 2: E°sel = E°katoda - E°anoda = +0,34 - (-0,76) = +1,10 Volt.' },
+      { id: 'kim-29', subject: 'kimia', grade: 12, topic: 'Gugus Fungsi Senyawa Karbon', question: 'Senyawa karbon dengan rumus struktur CH₃-CH₂-OH memiliki gugus fungsi ...', options: ['Alkohol (-OH)', 'Eter (-O-)', 'Aldehid (-CHO)', 'Asam karboksilat (-COOH)'], answer: 0, explanation: 'Langkah 1: Gugus -OH yang terikat pada rantai alkil jenuh menunjukkan golongan alkanol (alkohol), yaitu etanol.' },
+      { id: 'kim-30', subject: 'kimia', grade: 12, topic: 'Kimia Unsur (Gas Mulia)', question: 'Unsur gas mulia yang paling banyak digunakan untuk mengisi balon cuaca karena massa jenisnya sangat ringan dan tidak mudah terbakar adalah ...', options: ['Helium (He)', 'Argon (Ar)', 'Xenon (Xe)', 'Radon (Rn)'], answer: 0, explanation: 'Langkah 1: Helium (He) memiliki massa atom sangat ringan (nomor atom 2) dan bersifat inert (stabil/tidak terbakar) sehingga aman untuk balon udara.' },
+
+      // ==================== BIOLOGI (30 SOAL: bio-01 s.d. bio-30) ====================
+      { id: 'bio-01', subject: 'biologi', grade: 7, topic: 'Klasifikasi Makhluk Hidup', question: 'Penulisan nama ilmiah tanaman padi yang benar menurut aturan Binomial Nomenklatur adalah ...', options: ['Oryza sativa (dicetak miring)', 'oryza Sativa', 'ORYZA SATIVA', 'Oryza Sativa (tegak tanpa garis bawah)'], answer: 0, explanation: 'Langkah 1: Aturan Binomial Nomenklatur: kata pertama (genus) diawali huruf kapital, kata kedua (penunjuk spesies) diawali huruf kecil.\nLangkah 2: Kedua kata dicetak miring atau digarisbawahi terpisah.' },
+      { id: 'bio-02', subject: 'biologi', grade: 7, topic: 'Ciri Makhluk Hidup', question: 'Daun putri malu (Mimosa pudica) mengatup ketika disentuh. Peristiwa ini menunjukkan ciri makhluk hidup yaitu ...', options: ['Iritabilitas (peka terhadap rangsang)', 'Ekskresi', 'Metabolisme', 'Adaptasi morfologi'], answer: 0, explanation: 'Langkah 1: Kemampuan makhluk hidup menerima dan menanggapi rangsangan dari lingkungan disebut iritabilitas.' },
+      { id: 'bio-03', subject: 'biologi', grade: 7, topic: 'Organisasi Kehidupan', question: 'Urutan tingkat organisasi kehidupan dari yang paling sederhana ke kompleks adalah ...', options: ['Sel → Jaringan → Organ → Sistem Organ → Organisme', 'Jaringan → Sel → Organ → Organisme → Sistem Organ', 'Sel → Organ → Jaringan → Sistem Organ → Organisme', 'Organisme → Sistem Organ → Organ → Jaringan → Sel'], answer: 0, explanation: 'Langkah 1: Unit struktural terkecil adalah sel; kumpulan sel sejenis membentuk jaringan; jaringan membentuk organ; organ bekerja sama membentuk sistem organ hingga menjadi organisme.' },
+      { id: 'bio-04', subject: 'biologi', grade: 7, topic: 'Ekosistem & Rantai Makanan', question: 'Dalam rantai makanan: Padi → Belalang → Katak → Ular → Elang, organisme yang berperan sebagai konsumen tingkat II adalah ...', options: ['Katak', 'Belalang', 'Ular', 'Padi'], answer: 0, explanation: 'Langkah 1: Padi = produsen; Belalang = konsumen I; Katak = konsumen II; Ular = konsumen III; Elang = konsumen IV.' },
+      { id: 'bio-05', subject: 'biologi', grade: 7, topic: 'Pencemaran Lingkungan', question: 'Meningkatnya kadar gas CO₂ di atmosfer akibat pembakaran bahan bakar fosil dapat menyebabkan fenomena ...', options: ['Pemanasan global (efek rumah kaca)', 'Hujan asam murni', 'Eutrofikasi perairan', 'Penipisan ozon akibat CFC'], answer: 0, explanation: 'Langkah 1: Gas CO₂ memerangkap radiasi panas matahari di atmosfer sehingga meningkatkan suhu rata-rata bumi (pemanasan global).' },
+
+      { id: 'bio-06', subject: 'biologi', grade: 8, topic: 'Sistem Pencernaan', question: 'Enzim pepsin yang dihasilkan di dalam lambung berfungsi untuk mengubah ...', options: ['Protein menjadi pepton', 'Amilum menjadi maltosa', 'Lemak menjadi asam lemak dan gliserol', 'Sukrosa menjadi glukosa'], answer: 0, explanation: 'Langkah 1: Getah lambung mengandung HCl, pepsin (mengubah protein → pepton), dan renin (mengendapkan kasein susu).' },
+      { id: 'bio-07', subject: 'biologi', grade: 8, topic: 'Sistem Peredaran Darah', question: 'Bagian darah manusia yang berfungsi mengangkut oksigen dari paru-paru ke seluruh jaringan tubuh adalah ...', options: ['Eritrosit (sel darah merah)', 'Leukosit (sel darah putih)', 'Trombosit (keping darah)', 'Plasma darah'], answer: 0, explanation: 'Langkah 1: Eritrosit mengandung hemoglobin (Hb) yang mampu mengikat oksigen membentuk oksihemoglobin (HbO₂).' },
+      { id: 'bio-08', subject: 'biologi', grade: 8, topic: 'Sistem Pernapasan', question: 'Pertukaran gas oksigen dan karbon dioksida secara difusi di dalam paru-paru terjadi pada bagian ...', options: ['Alveolus', 'Bronkus', 'Trakea', 'Laring'], answer: 0, explanation: 'Langkah 1: Alveolus memiliki dinding sangat tipis dan dikelilingi kapiler darah untuk pertukaran O₂ dan CO₂.' },
+      { id: 'bio-09', subject: 'biologi', grade: 8, topic: 'Sistem Ekskresi', question: 'Tahap pembentukan urine di dalam nefron ginjal yang menghasilkan urine primer adalah ...', options: ['Filtrasi di glomerulus', 'Reabsorpsi di tubulus kontortus proksimal', 'Augmentasi di tubulus kontortus distal', 'Pengumpulan di tubulus kolektivus'], answer: 0, explanation: 'Langkah 1: Filtrasi (penyaringan darah) di glomerulus menghasilkan filtrat glomerulus atau urine primer.' },
+      { id: 'bio-10', subject: 'biologi', grade: 8, topic: 'Sistem Gerak', question: 'Sendi yang memungkinkan gerakan ke segala arah, seperti hubungan antara tulang lengan atas dan gelang bahu, adalah ...', options: ['Sendi peluru', 'Sendi engsel', 'Sendi putar', 'Sendi pelana'], answer: 0, explanation: 'Langkah 1: Sendi peluru mempertemukan ujung tulang berbentuk bonggol dan mangkuk sendi sehingga bebas bergerak ke segala arah.' },
+
+      { id: 'bio-11', subject: 'biologi', grade: 9, topic: 'Sistem Reproduksi Manusia', question: 'Proses peleburan sel sperma dan sel ovum (fertilisasi) pada sistem reproduksi manusia umumnya terjadi di ...', options: ['Tuba fallopi (oviduk)', 'Uterus (rahim)', 'Ovarium', 'Serviks'], answer: 0, explanation: 'Langkah 1: Ovarium menghasilkan ovum, kemudian pembuahan berlangsung di saluran telur (tuba fallopi) sebelum zigot tertanam di uterus.' },
+      { id: 'bio-12', subject: 'biologi', grade: 9, topic: 'Perkembangbiakan Tumbuhan', question: 'Contoh tumbuhan yang berkembang biak secara vegetatif alami menggunakan rizoma (akar tinggal) adalah ...', options: ['Jahe dan kunyit', 'Kentang dan ubi jalar', 'Bawang merah dan bawang putih', 'Stroberi dan pegagan'], answer: 0, explanation: 'Langkah 1: Jahe, kunyit, dan lengkuas berkembang biak dengan rizoma; kentang dengan umbi batang; bawang dengan umbi lapis; stroberi dengan geragih (stolon).' },
+      { id: 'bio-13', subject: 'biologi', grade: 9, topic: 'Pewarisan Sifat (Mendel)', question: 'Persilangan antara bunga mawar merah dominan (MM) dengan mawar putih resesif (mm) menghasilkan keturunan F₁ seluruhnya berwarna merah muda (Mm). Sifat keturunan tersebut disebut ...', options: ['Intermediet (dominansi tidak penuh)', 'Dominan penuh', 'Kriptomeri', 'Epistasis'], answer: 0, explanation: 'Langkah 1: Jika genotipe heterozigot (Mm) memunculkan sifat perpaduan antara kedua induknya (merah + putih → merah muda), hal itu disebut sifat intermediet.' },
+      { id: 'bio-14', subject: 'biologi', grade: 9, topic: 'Bioteknologi Konvensional', question: 'Mikroorganisme yang berperan dalam proses fermentasi kedelai menjadi tempe adalah ...', options: ['Rhizopus oryzae', 'Saccharomyces cerevisiae', 'Lactobacillus bulgaricus', 'Acetobacter xylinum'], answer: 0, explanation: 'Langkah 1: Jamur Rhizopus oryzae membentuk hifa putih yang menyatukan biji kedelai menjadi tempe.' },
+      { id: 'bio-15', subject: 'biologi', grade: 9, topic: 'Adaptasi Makhluk Hidup', question: 'Bunglon mengubah warna kulitnya menyerupai lingkungan sekitar untuk mengelabui pemangsa. Adaptasi ini disebut ...', options: ['Mimikri', 'Autotomi', 'Hibernasi', 'Estivasi'], answer: 0, explanation: 'Langkah 1: Kemampuan bunglon mengubah warna kulit sesuai latar tempat hinggapnya disebut mimikri.' },
+
+      { id: 'bio-16', subject: 'biologi', grade: 10, topic: 'Virus', question: 'Virus dianggap sebagai peralihan antara benda mati dan makhluk hidup karena virus dapat ...', options: ['Dikristalkan dan hanya bereplikasi di dalam sel inang hidup', 'Melakukan pembelahan biner di media agar', 'Menghasilkan energi ATP secara mandiri', 'Memiliki membran inti dan ribosom lengkap'], answer: 0, explanation: 'Langkah 1: Di luar sel inang, virus berupa partikel mati yang dapat dikristalkan. Di dalam sel inang hidup, virus mampu memperbanyak diri (replikasi).' },
+      { id: 'bio-17', subject: 'biologi', grade: 10, topic: 'Keanekaragaman Hayati', question: 'Adanya variasi warna bulu pada kucing (putih, hitam, belang) maupun variasi mangga gadung, manalagi, dan golek menunjukkan keanekaragaman hayati tingkat ...', options: ['Gen', 'Jenis (spesies)', 'Ekosistem', 'Bioma'], answer: 0, explanation: 'Langkah 1: Variasi individu dalam satu spesies yang sama (misal sama-sama Mangifera indica) merupakan keanekaragaman tingkat gen.' },
+      { id: 'bio-18', subject: 'biologi', grade: 10, topic: 'Bakteri (Monera)', question: 'Bakteri Rhizobium leguminosarum bersimbiosis pada bintil akar tanaman kacang-kacangan dan menguntungkan petani karena mampu ...', options: ['Mengikat nitrogen bebas dari udara menjadi nitrat', 'Menguraikan pestisida kimia menjadi air', 'Menghasilkan hormon auksin sintetis', 'Membunuh serangga hama secara langsung'], answer: 0, explanation: 'Langkah 1: Bakteri Rhizobium memfiksasi N₂ atmosfer menjadi senyawa nitrogen yang menyuburkan tanah.' },
+      { id: 'bio-19', subject: 'biologi', grade: 10, topic: 'Protista', question: 'Penyebab penyakit malaria pada manusia yang ditularkan melalui gigitan nyamuk Anopheles betina adalah ...', options: ['Plasmodium sp.', 'Amoeba proteus', 'Trypanosoma gambiense', 'Euglena viridis'], answer: 0, explanation: 'Langkah 1: Plasmodium (seperti P. falciparum dan P. vivax) termasuk kelompok Protozoa (Sporozoa) penyebab malaria.' },
+      { id: 'bio-20', subject: 'biologi', grade: 10, topic: 'Jamur (Fungi)', question: 'Jamur tidak dapat melakukan fotosintesis seperti tumbuhan hijau karena jamur tidak memiliki ...', options: ['Klorofil', 'Dinding sel', 'Inti sel', 'Sitoplasma'], answer: 0, explanation: 'Langkah 1: Fungi bersifat heterotrof (saprofit atau parasit) karena tidak memiliki pigmen klorofil untuk berfotosintesis.' },
+
+      { id: 'bio-21', subject: 'biologi', grade: 11, topic: 'Struktur & Fungsi Sel', question: 'Organel sel eukariotik yang berperan sebagai pusat respirasi seluler penghasil energi (ATP) adalah ...', options: ['Mitokondria', 'Badan Golgi', 'Retikulum endoplasma halus', 'Vakuola'], answer: 0, explanation: 'Langkah 1: Mitokondria memiliki krista (lipatan membran dalam) tempat berlangsungnya siklus Krebs dan transpor elektron penghasil ATP.' },
+      { id: 'bio-22', subject: 'biologi', grade: 11, topic: 'Transpor Membran', question: 'Perpindahan molekul pelarut (air) dari larutan berkonsentrasi rendah (hipotonik) ke larutan berkonsentrasi tinggi (hipertonik) melalui membran semipermeabel disebut ...', options: ['Osmosis', 'Difusi terfasilitasi', 'Endositosis', 'Pompa ion natrium-kalium'], answer: 0, explanation: 'Langkah 1: Osmosis adalah difusi khusus molekul air melewati membran selektif permeabel menuju daerah hipertonik.' },
+      { id: 'bio-23', subject: 'biologi', grade: 11, topic: 'Jaringan Tumbuhan', question: 'Jaringan pengangkut pada tumbuhan yang berfungsi mengangkut hasil fotosintesis dari daun ke seluruh bagian tubuh tumbuhan adalah ...', options: ['Floem (pembuluh tapis)', 'Xilem (pembuluh kayu)', 'Kolenkim', 'Sklerenkim'], answer: 0, explanation: 'Langkah 1: Xilem mengangkut air dan mineral dari akar ke daun, sedangkan floem mengedarkan hasil fotosintesis (sukrosa) dari daun ke seluruh organ.' },
+      { id: 'bio-24', subject: 'biologi', grade: 11, topic: 'Sistem Hormon', question: 'Hormon yang disekresikan oleh pankreas untuk menurunkan kadar glukosa darah dengan mengubahnya menjadi glikogen adalah ...', options: ['Insulin', 'Glukagon', 'Adrenalin', 'Tiroksin'], answer: 0, explanation: 'Langkah 1: Insulin menurunkan kadar gula darah, sedangkan hormon glukagon bekerja berlawanan dengan menaikkan kadar gula darah.' },
+      { id: 'bio-25', subject: 'biologi', grade: 11, topic: 'Sistem Imun', question: 'Kekebalan tubuh yang diperoleh seseorang setelah mendapatkan suntikan vaksin (bibit penyakit yang dilemahkan) termasuk jenis kekebalan ...', options: ['Aktif buatan', 'Pasif alami', 'Aktif alami', 'Pasif buatan'], answer: 0, explanation: 'Langkah 1: Vaksin merangsang tubuh memproduksi antibodinya sendiri secara aktif akibat intervensi medis (buatan).' },
+
+      { id: 'bio-26', subject: 'biologi', grade: 12, topic: 'Hormon Tumbuhan', question: 'Hormon tumbuhan yang berperan memacu pematangan buah dan pengguguran daun adalah ...', options: ['Gas etilen', 'Auksin', 'Giberelin', 'Sitokinin'], answer: 0, explanation: 'Langkah 1: Gas etilen mempercepat pematangan buah; auksin memacu pemanjangan sel; giberelin memacu pertumbuhan batang raksasa dan perkecambahan.' },
+      { id: 'bio-27', subject: 'biologi', grade: 12, topic: 'Metabolisme (Glikolisis)', question: 'Tahap glikolisis pada respirasi aerob berlangsung di sitoplasma dan mengubah 1 molekul glukosa menjadi ...', options: ['2 asam piruvat, 2 ATP, dan 2 NADH', '2 asetil Ko-A, 2 CO₂, dan 2 NADH', '4 CO₂, 2 ATP, dan 6 NADH', '34 ATP dan 6 H₂O'], answer: 0, explanation: 'Langkah 1: Glikolisis memecah 1 glukosa (6C) menjadi 2 asam piruvat (3C) dengan hasil bersih 2 ATP dan 2 NADH.' },
+      { id: 'bio-28', subject: 'biologi', grade: 12, topic: 'Fotosintesis', question: 'Reaksi terang pada fotosintesis terjadi di membran tilakoid (grana) kloroplas dan menghasilkan ...', options: ['O₂, ATP, dan NADPH', 'Glukosa dan CO₂', 'Asam piruvat dan FADH₂', 'Amilum dan H₂O'], answer: 0, explanation: 'Langkah 1: Fotolisis air pada reaksi terang membebaskan gas O₂ serta membentuk energi kimia ATP dan NADPH yang digunakan untuk siklus Calvin (reaksi gelap).' },
+      { id: 'bio-29', subject: 'biologi', grade: 12, topic: 'Pembelahan Sel', question: 'Perbedaan utama antara pembelahan mitosis dan meiosis adalah pada meiosis dihasilkan ...', options: ['4 sel anakan haploid (n) yang tidak identik', '2 sel anakan diploid (2n) yang identik', '2 sel anakan haploid (n) pada sel tubuh', '4 sel anakan diploid (2n) tanpa pindah silang'], answer: 0, explanation: 'Langkah 1: Meiosis terjadi pada pembentukan gamet (sel kelamin), mereduksi kromosom dari diploid (2n) menjadi haploid (n) dalam 4 sel anakan.' },
+      { id: 'bio-30', subject: 'biologi', grade: 12, topic: 'Mutasi Kromosom', question: 'Individu dengan kariotipe kromosom 45A + XY (kelebihan satu kromosom pada pasangan nomor 21) mengalami kelainan genetik yang disebut ...', options: ['Sindrom Down', 'Sindrom Turner', 'Sindrom Klinefelter', 'Sindrom Edwards'], answer: 0, explanation: 'Langkah 1: Trisomi pada autosom nomor 21 (45A + XX atau 45A + XY = total 47 kromosom) menyebabkan Sindrom Down.' },
+
+      // ==================== BAHASA INGGRIS (30 SOAL: ing-01 s.d. ing-30) ====================
+      { id: 'ing-01', subject: 'inggris', grade: 7, topic: 'Simple Present Tense', question: 'My father _____ to his office by motorcycle every morning.', options: ['goes', 'go', 'going', 'went'], answer: 0, explanation: 'Langkah 1: Keterangan waktu "every morning" menunjukkan kebiasaan (Simple Present Tense).\nLangkah 2: Subjek "My father" adalah orang ketiga tunggal (He), maka kata kerja "go" mendapat akhiran -es menjadi "goes".' },
+      { id: 'ing-02', subject: 'inggris', grade: 7, topic: 'Pronouns', question: 'Rani and Sinta are best friends. _____ always study together in the library.', options: ['They', 'Them', 'Their', 'She'], answer: 0, explanation: 'Langkah 1: Dibutuhkan subject pronoun untuk menggantikan "Rani and Sinta" (jamak).\nLangkah 2: Kata ganti subjek jamak adalah "They".' },
+      { id: 'ing-03', subject: 'inggris', grade: 7, topic: 'Prepositions of Time', question: 'Our school ceremony starts _____ 07.00 a.m. _____ Monday.', options: ['at / on', 'in / at', 'on / in', 'at / in'], answer: 0, explanation: 'Langkah 1: Gunakan preposisi "at" untuk jam/waktu spesifik (at 07.00 a.m.).\nLangkah 2: Gunakan preposisi "on" untuk nama hari (on Monday).' },
+      { id: 'ing-04', subject: 'inggris', grade: 7, topic: 'To Be (Am/Is/Are)', question: 'Look! There _____ twenty-five students in the classroom right now.', options: ['are', 'is', 'am', 'was'], answer: 0, explanation: 'Langkah 1: Kata benda setelahnya adalah "twenty-five students" (jamak / plural) dan waktunya sekarang ("right now").\nLangkah 2: Gunakan to be jamak "are".' },
+      { id: 'ing-05', subject: 'inggris', grade: 7, topic: 'Descriptive Text', question: 'Read the text: "Borobudur is a famous Buddhist temple in Central Java. It has hundreds of stupas and reliefs." What is the main topic of the text?', options: ['The description of Borobudur Temple', 'The history of Buddhism in Asia', 'How to build a stone stupa', 'Holidays in Central Java'], answer: 0, explanation: 'Langkah 1: Teks mendeskripsikan ciri fisik dan lokasi Candi Borobudur ("famous Buddhist temple", "hundreds of stupas").' },
+
+      { id: 'ing-06', subject: 'inggris', grade: 8, topic: 'Simple Past Tense', question: 'We _____ a wonderful science museum in Bandung last holiday.', options: ['visited', 'visit', 'visiting', 'will visit'], answer: 0, explanation: 'Langkah 1: Frasa "last holiday" menandakan waktu lampau (Simple Past Tense).\nLangkah 2: Gunakan Verb 2 dari "visit", yaitu "visited".' },
+      { id: 'ing-07', subject: 'inggris', grade: 8, topic: 'Degrees of Comparison', question: 'Mount Everest is the _____ mountain in the world.', options: ['highest', 'higher', 'high', 'most high'], answer: 0, explanation: 'Langkah 1: Kata sandang "the" dan cakupan "in the world" menandakan bentuk Superlative (paling).\nLangkah 2: Kata sifat satu suku kata "high" menjadi "highest".' },
+      { id: 'ing-08', subject: 'inggris', grade: 8, topic: 'Present Continuous Tense', question: 'Be quiet, please! The baby _____ in the bedroom.', options: ['is sleeping', 'sleeps', 'slept', 'sleep'], answer: 0, explanation: 'Langkah 1: Ungkapan "Be quiet, please!" menunjukkan aksi sedang berlangsung saat berbicara (Present Continuous Tense).\nLangkah 2: Polanya adalah is/am/are + V-ing → "is sleeping".' },
+      { id: 'ing-09', subject: 'inggris', grade: 8, topic: 'Modal Auxiliaries', question: 'Students _____ wear their school uniform neatly during school hours.', options: ['must', 'cannot', 'might not', 'would'], answer: 0, explanation: 'Langkah 1: Memakai seragam sekolah adalah kewajiban/aturan (obligation), sehingga modal yang paling tepat adalah "must".' },
+      { id: 'ing-10', subject: 'inggris', grade: 8, topic: 'Quantifiers', question: 'How _____ sugar do you need for a cup of tea?', options: ['much', 'many', 'few', 'several'], answer: 0, explanation: 'Langkah 1: "Sugar" (gula) adalah kata benda tak terhitung (uncountable noun).\nLangkah 2: Gunakan "much" untuk menanyakan jumlah uncountable noun.' },
+
+      { id: 'ing-11', subject: 'inggris', grade: 9, topic: 'Present Perfect Tense', question: 'Dina _____ in Yogyakarta since 2019, so she knows the city very well.', options: ['has lived', 'lived', 'is living', 'lives'], answer: 0, explanation: 'Langkah 1: Kata "since 2019" menunjukkan peristiwa yang dimulai di masa lalu dan masih berlanjut hingga sekarang (Present Perfect Tense).\nLangkah 2: Pola untuk subjek tunggal "Dina" adalah has + Verb 3 → "has lived".' },
+      { id: 'ing-12', subject: 'inggris', grade: 9, topic: 'Passive Voice', question: 'The national monument _____ in 1961 and opened to the public in 1975.', options: ['was built', 'built', 'is built', 'has built'], answer: 0, explanation: 'Langkah 1: Monumen tidak membangun dirinya sendiri melainkan dibangun (kalimat pasif) pada tahun lampau (1961).\nLangkah 2: Pola Simple Past Passive adalah was/were + V3 → "was built".' },
+      { id: 'ing-13', subject: 'inggris', grade: 9, topic: 'Conjunctions (Purpose)', question: 'We must eat nutritious food and exercise regularly _____ stay healthy.', options: ['in order to', 'although', 'because of', 'however'], answer: 0, explanation: 'Langkah 1: Klausa "stay healthy" menyatakan tujuan (purpose) diikuti kata kerja bentuk dasar (V1).\nLangkah 2: Konjungsi yang tepat adalah "in order to" (agar/supaya).' },
+      { id: 'ing-14', subject: 'inggris', grade: 9, topic: 'Procedure Text', question: 'In a procedure text about making fried rice, what is the function of the "Steps" section?', options: ['To explain the chronological actions to make the dish', 'To list the kitchen utensils needed', 'To persuade readers to buy fried rice', 'To tell a funny story about cooking'], answer: 0, explanation: 'Langkah 1: Bagian "Steps" atau "Methods" pada procedure text menjelaskan urutan langkah kerja secara kronologis untuk mencapai tujuan.' },
+      { id: 'ing-15', subject: 'inggris', grade: 9, topic: 'Narrative Text', question: 'What is the main social function of a narrative text such as a fairy tale or legend?', options: ['To entertain and amuse the readers with a story', 'To describe a scientific phenomenon objectively', 'To instruct how to operate a machine', 'To argue about a controversial issue'], answer: 0, explanation: 'Langkah 1: Fungsi sosial utama Narrative Text adalah menghibur pembaca (to entertain/amuse) sekaligus menyampaikan pesan moral.' },
+
+      { id: 'ing-16', subject: 'inggris', grade: 10, topic: 'Future Plans (Be Going To)', question: 'Look at those dark clouds! It _____ rain very soon.', options: ['is going to', 'will be', 'rained', 'has been'], answer: 0, explanation: 'Langkah 1: Prediksi masa depan yang didasarkan pada bukti nyata yang terlihat saat ini ("dark clouds") menggunakan pola "be going to + V1".' },
+      { id: 'ing-17', subject: 'inggris', grade: 10, topic: 'Reported Speech', question: 'Direct: Budi said, "I am tired." → Indirect: Budi said that he _____ tired.', options: ['was', 'is', 'were', 'has been'], answer: 0, explanation: 'Langkah 1: Pada kalimat tidak langsung (Reported Speech) dengan reporting verb lampau ("said"), Simple Present ("am") mundur menjadi Simple Past ("was").' },
+      { id: 'ing-18', subject: 'inggris', grade: 10, topic: 'Expressing Congratulations', question: 'Your classmate just won the first prize in the National Science Olympiad. What is the most appropriate expression to say?', options: ['Congratulations on your well-deserved victory!', 'I am sorry to hear that.', 'You should try harder next time.', 'Never mind, it is not important.'], answer: 0, explanation: 'Langkah 1: Memberikan ucapan selamat atas prestasi teman menggunakan frasa "Congratulations on..." diikuti pencapaiannya.' },
+      { id: 'ing-19', subject: 'inggris', grade: 10, topic: 'Relative Pronouns', question: 'The scientist _____ discovered the vaccine received an international award.', options: ['who', 'which', 'whom', 'whose'], answer: 0, explanation: 'Langkah 1: Kata ganti penghubung (relative pronoun) untuk merujuk pada orang ("The scientist") sebagai subjek kata kerja "discovered" adalah "who".' },
+      { id: 'ing-20', subject: 'inggris', grade: 10, topic: 'Vocabulary in Context', question: 'Recycling plastic waste helps to "preserve" our environment for future generations. The closest meaning of the word "preserve" is ...', options: ['protect', 'destroy', 'pollute', 'ignore'], answer: 0, explanation: 'Langkah 1: Kata "preserve" bermakna menjaga/melestarikan, sehingga sinonim terdekatnya adalah "protect" (melindungi).' },
+
+      { id: 'ing-21', subject: 'inggris', grade: 11, topic: 'Conditional Sentence Type 2', question: 'If I _____ enough money, I would buy a new laptop for my online classes.', options: ['had', 'have', 'will have', 'had had'], answer: 0, explanation: 'Langkah 1: Induk kalimat menggunakan "would + V1" ("would buy"), menandakan Conditional Sentence Type 2.\nLangkah 2: Anak kalimat (If-clause) wajib menggunakan Simple Past (V2) → "had".' },
+      { id: 'ing-22', subject: 'inggris', grade: 11, topic: 'Conditional Sentence Type 3', question: 'If she had studied harder for the test, she _____ a better score.', options: ['would have gotten', 'would get', 'will get', 'got'], answer: 0, explanation: 'Langkah 1: If-clause menggunakan Past Perfect ("had studied"), yang merupakan pola Conditional Sentence Type 3 (pengandaian lampau).\nLangkah 2: Main clause menggunakan pola would + have + V3 → "would have gotten".' },
+      { id: 'ing-23', subject: 'inggris', grade: 11, topic: 'Cause and Effect Connectors', question: 'The outdoor concert was postponed _____ the heavy storm.', options: ['due to', 'because', 'since', 'although'], answer: 0, explanation: 'Langkah 1: Setelah bagian rumpang terdapat frasa benda (noun phrase) "the heavy storm", bukan klausa berpredikat.\nLangkah 2: Preposisi sebab-akibat yang diikuti noun phrase adalah "due to" (atau owing to / because of).' },
+      { id: 'ing-24', subject: 'inggris', grade: 11, topic: 'Analytical Exposition', question: 'Which part of an Analytical Exposition text restates the writer’s point of view to strengthen the thesis at the end of the text?', options: ['Reiteration', 'Orientation', 'Complication', 'Resolution'], answer: 0, explanation: 'Langkah 1: Struktur Analytical Exposition terdiri atas Thesis (pendapat awal), Arguments (argumen pendukung), dan Reiteration (penegasan ulang kesimpulan).' },
+      { id: 'ing-25', subject: 'inggris', grade: 11, topic: 'Passive Voice (Present Perfect)', question: 'All the laboratory reports _____ by the students before the deadline.', options: ['have been submitted', 'have submitted', 'are submitting', 'was submitted'], answer: 0, explanation: 'Langkah 1: Subjek "All the laboratory reports" bersifat jamak dan dikenai tindakan (pasif).\nLangkah 2: Pola Present Perfect Passive jamak adalah have + been + V3 → "have been submitted".' },
+
+      { id: 'ing-26', subject: 'inggris', grade: 12, topic: 'Subjunctive (Wish)', question: 'I cannot speak French fluently. I wish I _____ speak French.', options: ['could', 'can', 'will', 'have'], answer: 0, explanation: 'Langkah 1: Ungkapan "I wish" untuk harapan yang bertentangan dengan kemampuan saat ini ("cannot") menggunakan bentuk lampau dari can, yaitu "could".' },
+      { id: 'ing-27', subject: 'inggris', grade: 12, topic: 'Participle Clauses', question: '_____ by the inspiring speech, the students decided to start a green movement at school.', options: ['Motivated', 'Motivating', 'Motivate', 'To motivate'], answer: 0, explanation: 'Langkah 1: Makna klausa partisipial di awal kalimat bersifat pasif ("Termotivasi oleh pidato yang menginspirasi tersebut...").\nLangkah 2: Gunakan Past Participle (V3) → "Motivated".' },
+      { id: 'ing-28', subject: 'inggris', grade: 12, topic: 'News Item Text', question: 'What is the primary purpose of a News Item text?', options: ['To inform readers about newsworthy events of the day', 'To review a newly released movie or novel', 'To explain step-by-step scientific experiments', 'To persuade people to vote in an election'], answer: 0, explanation: 'Langkah 1: News Item text bertujuan menginformasikan kejadian aktual yang penting/layak diberitakan kepada pembaca.' },
+      { id: 'ing-29', subject: 'inggris', grade: 12, topic: 'Concessive Connectors', question: '_____ the traffic was extremely congested, the speaker arrived at the seminar venue on time.', options: ['Although', 'Despite', 'In spite of', 'Therefore'], answer: 0, explanation: 'Langkah 1: Bagian setelah rumpang merupakan klausa lengkap ("the traffic was extremely congested") yang kontras dengan klausa utama.\nLangkah 2: Konjungsi pertentangan yang diikuti klausa lengkap adalah "Although".' },
+      { id: 'ing-30', subject: 'inggris', grade: 12, topic: 'Application Letter', question: 'In a formal job application letter, what should an applicant highlight in the body paragraph?', options: ['Relevant qualifications, skills, and experiences matching the position', 'Personal family problems and financial difficulties', 'Complaints about previous employers', 'Informal slang and jokes to entertain the recruiter'], answer: 0, explanation: 'Langkah 1: Paragraf isi surat lamaran kerja (Application Letter) harus menonjolkan kualifikasi, keahlian, dan pengalaman relevan sesuai posisi yang dilamar.' }
+    ];
+
+    /**
+     * ============================================================================
+     * 4. MANAJEMEN STATE & PENYIMPANAN LOKAL (LOCALSTORAGE)
+     * ============================================================================
+     */
+    const STORAGE_KEY = 'bimbel_lantip_progress_v1';
+
+    const DEFAULT_PROGRESS = {
+      studentName: 'Pelajar Lantip',
+      selectedGrade: 'all', // 'all' atau '7'..'12'
+      darkMode: false,
+      completedModules: [], // array id modul materi yang sudah dipelajari
+      quizHistory: [],      // riwayat sesi latihan
+      wrongQuestionIds: []  // kumpulan ID soal yang pernah salah & belum berhasil dijawab benar
+    };
+
+    let userProgress = loadProgress();
+
+    // State navigasi & UI aktif
+    let appState = {
+      currentView: 'beranda', // 'beranda' | 'materi' | 'latihan' | 'progres'
+      activeSubjectFilter: 'matematika',
+      activeMaterialGrade: 'all',
+      // Konfigurasi Latihan
+      quizConfig: {
+        subject: 'matematika', // 'matematika' | 'fisika' | 'kimia' | 'biologi' | 'inggris' | 'semua'
+        gradeFilter: 'all',    // 'all' | 'smp' | 'sma' | '7'..'12'
+        count: 10,             // 10 | 20 | 30
+        timed: false           // mode berwaktu
+      },
+      // Sesi Kuis Aktif
+      activeQuiz: null,
+      // Hasil Evaluasi Terakhir
+      lastResult: null,
+      resultFilter: 'all' // 'all' | 'wrong' | 'correct'
+    };
+
+    let quizTimerInterval = null;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_PROGRESS };
+        const parsed = JSON.parse(raw);
+        return {
+          ...DEFAULT_PROGRESS,
+          ...parsed,
+          completedModules: Array.isArray(parsed.completedModules) ? parsed.completedModules : [],
+          quizHistory: Array.isArray(parsed.quizHistory) ? parsed.quizHistory : [],
+          wrongQuestionIds: Array.isArray(parsed.wrongQuestionIds) ? parsed.wrongQuestionIds : []
+        };
+      } catch (e) {
+        console.error('Gagal memuat progres lokal:', e);
+        return { ...DEFAULT_PROGRESS };
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(userProgress));
+        updateWrongBadges();
+      } catch (e) {
+        console.error('Gagal menyimpan progres ke perangkat:', e);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 5. UTILITAS PENGACAKAN (FISHER-YATES), MODAL & NOTIFIKASI TOAST
+     * ============================================================================
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'info'
+        ? 'bg-slate-800 text-white dark:bg-slate-700'
+        : 'bg-lantip-600 text-white';
+
+      toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-semibold flex items-center gap-2 pointer-events-auto transform transition-all duration-300 translate-x-4 opacity-0`;
+      toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-x-4', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }
+
+    function openCustomModal({ title, message, showInput = false, defaultValue = '', confirmText = 'Ya, Lanjutkan', confirmDanger = false, onConfirm }) {
+      const backdrop = document.getElementById('custom-modal-backdrop');
+      const titleEl = document.getElementById('modal-title');
+      const msgEl = document.getElementById('modal-message');
+      const inputWrap = document.getElementById('modal-input-wrapper');
+      const inputEl = document.getElementById('modal-input');
+      const confirmBtn = document.getElementById('modal-confirm-btn');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (showInput) {
+        inputWrap.classList.remove('hidden');
+        inputEl.value = defaultValue;
+      } else {
+        inputWrap.classList.add('hidden');
+      }
+
+      confirmBtn.textContent = confirmText;
+      confirmBtn.className = confirmDanger
+        ? 'px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 text-white hover:bg-rose-700 transition-colors shadow-sm'
+        : 'px-4 py-2 rounded-xl text-sm font-semibold bg-lantip-600 text-white hover:bg-lantip-700 transition-colors shadow-sm';
+
+      confirmBtn.onclick = () => {
+        const val = showInput ? inputEl.value.trim() : true;
+        closeCustomModal();
+        if (onConfirm) onConfirm(val);
+      };
+
+      backdrop.classList.remove('hidden');
+      if (showInput) setTimeout(() => inputEl.focus(), 50);
+    }
+
+    function closeCustomModal() {
+      document.getElementById('custom-modal-backdrop').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatDuration(seconds) {
+      const mins = Math.floor(seconds / 60);
+      const secs = seconds % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /**
+     * ============================================================================
+     * 6. NAVIGASI, TEMA & SINKRONISASI UI GLOBAL
+     * ============================================================================
+     */
+    function applyTheme() {
+      const html = document.documentElement;
+      if (userProgress.darkMode) {
+        html.classList.add('dark');
+      } else {
+        html.classList.remove('dark');
+      }
+    }
+
+    function toggleDarkMode() {
+      userProgress.darkMode = !userProgress.darkMode;
+      applyTheme();
+      saveProgress();
+    }
+
+    function updateStudentGrade(gradeVal) {
+      userProgress.selectedGrade = gradeVal;
+      appState.activeMaterialGrade = gradeVal;
+      if (gradeVal !== 'all') {
+        appState.quizConfig.gradeFilter = gradeVal;
+      } else {
+        appState.quizConfig.gradeFilter = 'all';
+      }
+      saveProgress();
+      renderCurrentView();
+      showToast(gradeVal === 'all' ? 'Menampilkan semua tingkat (Kelas 7–12)' : `Filter kelas diatur ke Kelas ${gradeVal}`);
+    }
+
+    function editStudentName() {
+      openCustomModal({
+        title: 'Ubah Nama Siswa',
+        message: 'Masukkan nama panggilanmu agar progres belajar tersimpan dengan rapi di perangkat ini.',
+        showInput: true,
+        defaultValue: userProgress.studentName,
+        confirmText: 'Simpan Nama',
+        onConfirm: (newName) => {
+          if (newName) {
+            userProgress.studentName = newName;
+            saveProgress();
+            renderCurrentView();
+            showToast(`Halo, ${newName}! Nama berhasil disimpan.`);
+          }
+        }
+      });
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (target === appState.currentView) {
+          btn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-900 text-lantip-700 dark:text-lantip-400 shadow-sm transition-all flex items-center gap-1.5';
+        } else {
+          btn.className = 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all flex items-center gap-1.5';
+        }
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const target = btn.getAttribute('data-nav');
+        if (target === appState.currentView) {
+          btn.classList.add('text-lantip-600', 'dark:text-lantip-400', 'bg-lantip-50', 'dark:bg-lantip-950/50');
+          btn.classList.remove('text-slate-500', 'dark:text-slate-400');
+        } else {
+          btn.classList.remove('text-lantip-600', 'dark:text-lantip-400', 'bg-lantip-50', 'dark:bg-lantip-950/50');
+          btn.classList.add('text-slate-500', 'dark:text-slate-400');
+        }
+      });
+    }
+
+    function updateWrongBadges() {
+      const count = userProgress.wrongQuestionIds.length;
+      const desktopBadge = document.getElementById('nav-wrong-badge');
+      const mobileBadge = document.getElementById('mobile-wrong-badge');
+      if (desktopBadge) {
+        if (count > 0) {
+          desktopBadge.textContent = count;
+          desktopBadge.classList.remove('hidden');
+        } else {
+          desktopBadge.classList.add('hidden');
+        }
+      }
+      if (mobileBadge) {
+        mobileBadge.classList.toggle('hidden', count === 0);
+      }
+    }
+
+    function navigateTo(view, options = {}) {
+      // Jika sedang dalam kuis aktif dan user klik menu lain, minta konfirmasi
+      if (appState.activeQuiz && view !== 'latihan') {
+        openCustomModal({
+          title: 'Keluar dari Sesi Latihan?',
+          message: 'Sesi latihan soal sedang berlangsung. Jika keluar sekarang, jawaban pada sesi ini tidak akan disimpan.',
+          confirmText: 'Keluar Sesi',
+          confirmDanger: true,
+          onConfirm: () => {
+            stopQuizTimer();
+            appState.activeQuiz = null;
+            if (options.subject) appState.activeSubjectFilter = options.subject;
+            appState.currentView = view;
+            renderCurrentView();
+          }
+        });
+        return;
+      }
+
+      if (options.subject) {
+        appState.activeSubjectFilter = options.subject;
+        appState.quizConfig.subject = options.subject;
+      }
+      appState.currentView = view;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      updateNavHighlight();
+      updateWrongBadges();
+      const container = document.getElementById('app-container');
+      if (!container) return;
+
+      switch (appState.currentView) {
+        case 'beranda':
+          container.innerHTML = renderBerandaView();
+          break;
+        case 'materi':
+          container.innerHTML = renderMateriView();
+          break;
+        case 'latihan':
+          if (appState.activeQuiz) {
+            container.innerHTML = renderActiveQuizView();
+          } else if (appState.lastResult) {
+            container.innerHTML = renderQuizResultView();
+          } else {
+            container.innerHTML = renderQuizSetupView();
+          }
+          break;
+        case 'progres':
+          container.innerHTML = renderProgresView();
+          break;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. HALAMAN BERANDA (DASHBOARD SISWA)
+     * ============================================================================
+     */
+    function renderBerandaView() {
+      const totalModules = STUDY_MODULES.length;
+      const doneModules = userProgress.completedModules.length;
+      const totalQuizzes = userProgress.quizHistory.length;
+      const avgScore = totalQuizzes > 0
+        ? Math.round(userProgress.quizHistory.reduce((acc, item) => acc + item.score, 0) / totalQuizzes)
+        : 0;
+      const wrongCount = userProgress.wrongQuestionIds.length;
+      const gradeLabel = userProgress.selectedGrade === 'all' ? 'Kelas 7–12 (SMP & SMA)' : `Kelas ${userProgress.selectedGrade}`;
+
+      const subjectCardsHtml = Object.values(SUBJECTS).map(sub => {
+        const subQuestions = QUESTION_BANK.filter(q => q.subject === sub.id).length;
+        const subHistory = userProgress.quizHistory.filter(h => h.subject === sub.id);
+        const bestScore = subHistory.length > 0 ? Math.max(...subHistory.map(h => h.score)) : null;
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:shadow-lg hover:border-lantip-400 dark:hover:border-lantip-600 transition-all group">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${sub.accentBg} text-white font-extrabold text-xl flex items-center justify-center shadow-sm">
+                  ${sub.icon}
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${sub.badgeBg}">
+                  ${subQuestions} Soal
+                </span>
+              </div>
+              <h3 class="mt-4 text-lg font-bold text-slate-900 dark:text-white group-hover:text-lantip-600 dark:group-hover:text-lantip-400 transition-colors">
+                ${sub.name}
+              </h3>
+              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                ${sub.tagline}
+              </p>
+            </div>
+
+            <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
+              <div class="flex items-center justify-between text-xs mb-3">
+                <span class="text-slate-500 dark:text-slate-400">Skor Tertinggi:</span>
+                <span class="font-bold ${bestScore !== null ? 'text-lantip-600 dark:text-lantip-400' : 'text-slate-400'}">
+                  ${bestScore !== null ? bestScore + ' / 100' : 'Belum latihan'}
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button onclick="navigateTo('materi', { subject: '${sub.id}' })"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                  Baca Materi
+                </button>
+                <button onclick="quickStartSubjectQuiz('${sub.id}')"
+                  class="px-3 py-2 rounded-xl text-xs font-semibold bg-lantip-600 text-white hover:bg-lantip-700 transition-colors">
+                  Mulai Soal
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="animate-view space-y-6">
+          <!-- Hero / Welcome Banner -->
+          <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-lantip-700 via-teal-700 to-emerald-800 text-white p-6 sm:p-8 lg:p-10 shadow-xl">
+            <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+              <div class="max-w-2xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold mb-4">
+                  <span>✨ Bimbingan Belajar Mandiri Terpadu</span>
+                  <span>•</span>
+                  <span>${gradeLabel}</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+                  Selamat Belajar, <button onclick="editStudentName()" class="underline decoration-amber-300 decoration-2 underline-offset-4 hover:text-amber-200 transition-colors" title="Klik untuk ubah nama">${escapeHtml(userProgress.studentName)}</button>!
+                </h1>
+                <p class="mt-3 text-sm sm:text-base text-teal-50/90 leading-relaxed">
+                  Pahami konsep inti melalui ringkasan materi terstruktur, pelajari contoh soal bertahap, lalu uji kemampuanmu dengan <strong>150 bank soal</strong> acak lengkap dengan pembahasan otomatis.
+                </p>
+                <div class="mt-6 flex flex-wrap gap-3">
+                  <button onclick="navigateTo('materi')"
+                    class="px-5 py-3 rounded-xl bg-white text-lantip-800 font-bold text-sm hover:bg-teal-50 transition-all shadow-md">
+                    📖 Mulai Belajar Mandiri
+                  </button>
+                  <button onclick="appState.lastResult = null; navigateTo('latihan')"
+                    class="px-5 py-3 rounded-xl bg-amber-400 text-slate-900 font-bold text-sm hover:bg-amber-300 transition-all shadow-md">
+                    🎯 Latihan & Tryout Soal
+                  </button>
+                </div>
+              </div>
+
+              <!-- Ringkasan Statistik Cepat -->
+              <div class="grid grid-cols-2 gap-3 sm:gap-4 lg:w-80 shrink-0">
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                  <div class="text-2xl sm:text-3xl font-extrabold">${doneModules}/${totalModules}</div>
+                  <div class="text-xs text-teal-100 mt-1">Modul Dipahami</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                  <div class="text-2xl sm:text-3xl font-extrabold">${totalQuizzes}</div>
+                  <div class="text-xs text-teal-100 mt-1">Sesi Latihan</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                  <div class="text-2xl sm:text-3xl font-extrabold">${avgScore}</div>
+                  <div class="text-xs text-teal-100 mt-1">Rata-rata Nilai</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4">
+                  <div class="text-2xl sm:text-3xl font-extrabold text-amber-300">${wrongCount}</div>
+                  <div class="text-xs text-teal-100 mt-1">Soal Perlu Diulang</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Banner Pengulangan Soal Salah (Jika Ada) -->
+          ${wrongCount > 0 ? `
+            <section class="bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/70 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="flex items-start sm:items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-lg shrink-0">
+                  ↻
+                </div>
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold text-rose-900 dark:text-rose-200">
+                    Kamu memiliki ${wrongCount} soal yang perlu dikuasai kembali!
+                  </h2>
+                  <p class="text-xs text-rose-700 dark:text-rose-300/90 mt-0.5">
+                    Ulangi soal-soal yang sebelumnya salah agar pemahamanmu semakin matang dan nilai meningkat.
+                  </p>
+                </div>
+              </div>
+              <button onclick="startWrongQuestionsQuiz()"
+                class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold hover:bg-rose-700 transition-colors shrink-0 shadow-sm">
+                Ulangi ${wrongCount} Soal Salah Sekarang
+              </button>
+            </section>
+          ` : ''}
+
+          <!-- Daftar 5 Mata Pelajaran Utama -->
+          <section>
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+              <div>
+                <h2 class="text-xl font-extrabold text-slate-900 dark:text-white">Pilih Mata Pelajaran</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Tersedia 30 bank soal terkurasi untuk setiap mata pelajaran (total 150 soal).</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+              ${subjectCardsHtml}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 8. HALAMAN MATERI & CONTOH SOAL BERTAHAP
+     * ============================================================================
+     */
+    function setMaterialSubject(subId) {
+      appState.activeSubjectFilter = subId;
+      renderCurrentView();
+    }
+
+    function setMaterialGradeFilter(gradeVal) {
+      appState.activeMaterialGrade = gradeVal;
+      renderCurrentView();
+    }
+
+    function toggleModuleCompleted(moduleId) {
+      const idx = userProgress.completedModules.indexOf(moduleId);
+      if (idx === -1) {
+        userProgress.completedModules.push(moduleId);
+        showToast('Materi ditandai sudah dipahami!');
+      } else {
+        userProgress.completedModules.splice(idx, 1);
+        showToast('Tanda selesai dibatalkan.', 'info');
+      }
+      saveProgress();
+      renderCurrentView();
+    }
+
+    function renderMateriView() {
+      const activeSub = appState.activeSubjectFilter;
+      const gradeFilter = appState.activeMaterialGrade;
+
+      const subjectTabs = Object.values(SUBJECTS).map(sub => {
+        const isActive = sub.id === activeSub;
+        return `
+          <button onclick="setMaterialSubject('${sub.id}')"
+            class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 ${
+              isActive
+                ? 'bg-lantip-600 text-white shadow-md shadow-lantip-600/20'
+                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-lantip-400'
+            }">
+            <span>${sub.icon}</span>
+            <span>${sub.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      const filteredModules = STUDY_MODULES.filter(mod => {
+        if (mod.subject !== activeSub) return false;
+        if (gradeFilter === 'all') return true;
+        if (gradeFilter === 'smp') return mod.grades.some(g => g <= 9);
+        if (gradeFilter === 'sma') return mod.grades.some(g => g >= 10);
+        return mod.grades.includes(Number(gradeFilter));
+      });
+
+      const modulesHtml = filteredModules.length === 0
+        ? `<div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center">
+            <p class="text-slate-500 dark:text-slate-400 text-sm">Belum ada modul khusus untuk filter kelas ini. Pilih "Semua Tingkat" untuk melihat seluruh materi.</p>
+           </div>`
+        : filteredModules.map(mod => {
+            const isDone = userProgress.completedModules.includes(mod.id);
+            const subMeta = SUBJECTS[mod.subject];
+
+            return `
+              <article class="bg-white dark:bg-slate-900 border ${isDone ? 'border-emerald-300 dark:border-emerald-800' : 'border-slate-200 dark:border-slate-800'} rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+                <!-- Header Modul -->
+                <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${subMeta.badgeBg}">${subMeta.name}</span>
+                      <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${mod.level}</span>
+                      ${isDone ? '<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">✓ Sudah Dipahami</span>' : ''}
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${mod.title}</h2>
+                    <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${mod.summary}</p>
+                  </div>
+
+                  <button onclick="toggleModuleCompleted('${mod.id}')"
+                    class="px-4 py-2.5 rounded-xl text-xs font-bold transition-all shrink-0 ${
+                      isDone
+                        ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200 hover:bg-emerald-200'
+                        : 'bg-slate-900 text-white dark:bg-slate-800 hover:bg-lantip-600'
+                    }">
+                    ${isDone ? '✓ Tandai Belum Selesai' : 'Tandai Sudah Dipahami'}
+                  </button>
+                </div>
+
+                <!-- Konsep Inti & Rumus -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  ${mod.concepts.map(c => `
+                    <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+                      <div>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">${c.heading}</h3>
+                        <p class="mt-2 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${c.body}</p>
+                      </div>
+                      <div class="mt-4 p-3 rounded-xl bg-white dark:bg-slate-900 border border-lantip-200 dark:border-lantip-900/60 formula-box text-xs sm:text-sm font-semibold text-lantip-800 dark:text-lantip-300 overflow-x-auto">
+                        ${c.formula}
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <!-- Trik Cepat Lantip -->
+                <div class="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-2xl p-4 flex items-start gap-3">
+                  <span class="text-xl leading-none">💡</span>
+                  <p class="text-xs sm:text-sm font-medium text-amber-900 dark:text-amber-200 leading-relaxed">
+                    ${mod.tip}
+                  </p>
+                </div>
+
+                <!-- Contoh Soal & Pembahasan Bertahap -->
+                <div class="space-y-4">
+                  <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg bg-lantip-100 dark:bg-lantip-900/70 text-lantip-700 dark:text-lantip-300 flex items-center justify-center text-sm">✎</span>
+                    <span>Contoh Soal & Pembahasan Bertahap</span>
+                  </h3>
+
+                  <div class="space-y-4">
+                    ${mod.examples.map((ex, idx) => `
+                      <div class="border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
+                        <div class="bg-slate-100/80 dark:bg-slate-800/90 p-4">
+                          <span class="text-xs font-bold uppercase tracking-wider text-lantip-700 dark:text-lantip-400">Contoh Soal ${idx + 1}</span>
+                          <p class="mt-1 text-sm sm:text-base font-semibold text-slate-900 dark:text-white">${ex.question}</p>
+                        </div>
+                        <div class="p-4 sm:p-5 bg-white dark:bg-slate-900 space-y-2.5">
+                          <div class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Penyelesaian Bertahap:</div>
+                          <ol class="space-y-2">
+                            ${ex.steps.map((step, sIdx) => `
+                              <li class="flex items-start gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+                                <span class="w-5 h-5 rounded-full bg-lantip-100 dark:bg-lantip-900 text-lantip-700 dark:text-lantip-300 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">${sIdx + 1}</span>
+                                <span>${step}</span>
+                              </li>
+                            `).join('')}
+                          </ol>
+                          <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 text-sm font-bold text-emerald-700 dark:text-emerald-400">
+                            ✓ Kesimpulan: ${ex.answer}
+                          </div>
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- CTA Latihan Mapel Ini -->
+                <div class="pt-2 flex justify-end">
+                  <button onclick="quickStartSubjectQuiz('${mod.subject}')"
+                    class="px-5 py-2.5 rounded-xl bg-lantip-600 text-white text-xs sm:text-sm font-bold hover:bg-lantip-700 transition-colors shadow-sm">
+                    Uji Pemahaman ${subMeta.name} →
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+      return `
+        <div class="animate-view space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Ruang Belajar Mandiri</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Pelajari ringkasan konsep, rumus cepat, dan contoh soal beserta langkah penyelesaiannya.</p>
+            </div>
+
+            <!-- Filter Jenjang Materi -->
+            <div class="flex items-center gap-2">
+              <label for="mat-grade-filter" class="text-xs font-semibold text-slate-500 dark:text-slate-400">Jenjang:</label>
+              <select id="mat-grade-filter" onchange="setMaterialGradeFilter(this.value)"
+                class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lantip-500">
+                <option value="all" ${gradeFilter === 'all' ? 'selected' : ''}>Semua Tingkat (7–12)</option>
+                <option value="smp" ${gradeFilter === 'smp' ? 'selected' : ''}>SMP (Kelas 7–9)</option>
+                <option value="sma" ${gradeFilter === 'sma' ? 'selected' : ''}>SMA (Kelas 10–12)</option>
+                <option value="7" ${gradeFilter === '7' ? 'selected' : ''}>Kelas 7</option>
+                <option value="8" ${gradeFilter === '8' ? 'selected' : ''}>Kelas 8</option>
+                <option value="9" ${gradeFilter === '9' ? 'selected' : ''}>Kelas 9</option>
+                <option value="10" ${gradeFilter === '10' ? 'selected' : ''}>Kelas 10</option>
+                <option value="11" ${gradeFilter === '11' ? 'selected' : ''}>Kelas 11</option>
+                <option value="12" ${gradeFilter === '12' ? 'selected' : ''}>Kelas 12</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Tab Mata Pelajaran -->
+          <div class="flex items-center gap-2 overflow-x-auto pb-1">
+            ${subjectTabs}
+          </div>
+
+          <!-- Konten Modul -->
+          <div class="space-y-6">
+            ${modulesHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 9. HALAMAN LATIHAN SOAL: PENGATURAN, SESI KUIS ACAK, EVALUASI & ULANG SOAL SALAH
+     * ============================================================================
+     */
+    function quickStartSubjectQuiz(subjectId) {
+      appState.quizConfig.subject = subjectId;
+      appState.quizConfig.gradeFilter = 'all';
+      appState.lastResult = null;
+      appState.activeQuiz = null;
+      navigateTo('latihan');
+    }
+
+    function updateQuizConfig(key, value) {
+      appState.quizConfig[key] = value;
+      renderCurrentView();
+    }
+
+    function getFilteredQuestionPool(subject, gradeFilter) {
+      return QUESTION_BANK.filter(q => {
+        const matchSubject = subject === 'semua' ? true : q.subject === subject;
+        let matchGrade = true;
+        if (gradeFilter === 'smp') matchGrade = q.grade >= 7 && q.grade <= 9;
+        else if (gradeFilter === 'sma') matchGrade = q.grade >= 10 && q.grade <= 12;
+        else if (gradeFilter !== 'all') matchGrade = q.grade === Number(gradeFilter);
+        return matchSubject && matchGrade;
+      });
+    }
+
+    function prepareQuizQuestion(rawQuestion) {
+      // Acak pilihan jawaban (A, B, C, D) sambil melacak indeks jawaban benar yang baru
+      const indexedOptions = rawQuestion.options.map((text, idx) => ({
+        text,
+        isCorrect: idx === rawQuestion.answer
+      }));
+      const shuffledOptions = shuffleArray(indexedOptions);
+      const newCorrectIndex = shuffledOptions.findIndex(opt => opt.isCorrect);
+
+      return {
+        ...rawQuestion,
+        shuffledOptions: shuffledOptions.map(o => o.text),
+        correctIndex: newCorrectIndex,
+        userSelected: null,
+        flagged: false
+      };
+    }
+
+    function startQuizSession() {
+      const { subject, gradeFilter, count, timed } = appState.quizConfig;
+      let pool = getFilteredQuestionPool(subject, gradeFilter);
+
+      if (pool.length === 0) {
+        showToast('Tidak ada soal pada kombinasi filter ini. Ubah filter kelas ke Semua Tingkat.', 'error');
+        return;
+      }
+
+      // Acak urutan soal
+      const shuffledPool = shuffleArray(pool);
+      const selectedQuestions = shuffledPool.slice(0, Math.min(count, shuffledPool.length)).map(prepareQuizQuestion);
+
+      appState.lastResult = null;
+      appState.activeQuiz = {
+        mode: 'regular',
+        title: subject === 'semua' ? 'Tryout Campuran Semua Mapel' : `Latihan ${SUBJECTS[subject].name}`,
+        subject,
+        gradeFilter,
+        questions: selectedQuestions,
+        currentIndex: 0,
+        startTime: Date.now(),
+        elapsedSeconds: 0,
+        timed,
+        timeLimitSeconds: timed ? selectedQuestions.length * 60 : null // 1 menit per soal jika mode berwaktu
+      };
+
+      startQuizTimer();
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startWrongQuestionsQuiz(specificIds = null) {
+      const targetIds = Array.isArray(specificIds) && specificIds.length > 0
+        ? specificIds
+        : userProgress.wrongQuestionIds;
+
+      const pool = QUESTION_BANK.filter(q => targetIds.includes(q.id));
+      if (pool.length === 0) {
+        showToast('Hebat! Tidak ada soal salah yang tersisa untuk diulang.', 'info');
+        return;
+      }
+
+      const shuffledPool = shuffleArray(pool).map(prepareQuizQuestion);
+
+      appState.lastResult = null;
+      appState.activeQuiz = {
+        mode: 'remediation',
+        title: `Ulangi Soal yang Salah (${shuffledPool.length} Soal)`,
+        subject: 'remediation',
+        gradeFilter: 'all',
+        questions: shuffledPool,
+        currentIndex: 0,
+        startTime: Date.now(),
+        elapsedSeconds: 0,
+        timed: false,
+        timeLimitSeconds: null
+      };
+
+      startQuizTimer();
+      appState.currentView = 'latihan';
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startQuizTimer() {
+      stopQuizTimer();
+      quizTimerInterval = setInterval(() => {
+        if (!appState.activeQuiz) {
+          stopQuizTimer();
+          return;
+        }
+        appState.activeQuiz.elapsedSeconds += 1;
+        const timerEl = document.getElementById('quiz-timer-display');
+        if (timerEl) {
+          if (appState.activeQuiz.timed) {
+            const remaining = Math.max(0, appState.activeQuiz.timeLimitSeconds - appState.activeQuiz.elapsedSeconds);
+            timerEl.textContent = formatDuration(remaining);
+            if (remaining === 0) {
+              stopQuizTimer();
+              showToast('Waktu ujian habis! Jawaban otomatis dikumpulkan.', 'info');
+              finalizeQuizSubmission();
+            }
+          } else {
+            timerEl.textContent = formatDuration(appState.activeQuiz.elapsedSeconds);
+          }
+        }
+      }, 1000);
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerInterval) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    function selectAnswerOption(optionIdx) {
+      if (!appState.activeQuiz) return;
+      const q = appState.activeQuiz.questions[appState.activeQuiz.currentIndex];
+      q.userSelected = optionIdx;
+      renderCurrentView();
+    }
+
+    function toggleFlagQuestion() {
+      if (!appState.activeQuiz) return;
+      const q = appState.activeQuiz.questions[appState.activeQuiz.currentIndex];
+      q.flagged = !q.flagged;
+      renderCurrentView();
+    }
+
+    function goToQuizQuestion(index) {
+      if (!appState.activeQuiz) return;
+      if (index >= 0 && index < appState.activeQuiz.questions.length) {
+        appState.activeQuiz.currentIndex = index;
+        renderCurrentView();
+      }
+    }
+
+    function confirmSubmitQuiz() {
+      if (!appState.activeQuiz) return;
+      const unanswered = appState.activeQuiz.questions.filter(q => q.userSelected === null).length;
+      const msg = unanswered > 0
+        ? `Masih ada ${unanswered} soal yang belum kamu jawab. Apakah kamu yakin ingin menyelesaikan evaluasi sekarang?`
+        : 'Semua soal telah dijawab. Kumpulkan jawaban sekarang untuk melihat nilai dan pembahasan?';
+
+      openCustomModal({
+        title: 'Selesaikan Evaluasi?',
+        message: msg,
+        confirmText: 'Ya, Lihat Nilai & Pembahasan',
+        onConfirm: () => finalizeQuizSubmission()
+      });
+    }
+
+    function finalizeQuizSubmission() {
+      if (!appState.activeQuiz) return;
+      stopQuizTimer();
+
+      const quiz = appState.activeQuiz;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+      const currentSessionWrongIds = [];
+
+      const evaluatedQuestions = quiz.questions.map(q => {
+        const isUnanswered = q.userSelected === null;
+        const isCorrect = !isUnanswered && q.userSelected === q.correctIndex;
+
+        if (isUnanswered) {
+          unansweredCount++;
+          wrongCount++;
+          currentSessionWrongIds.push(q.id);
+        } else if (isCorrect) {
+          correctCount++;
+          // Jika soal ini sebelumnya ada di daftar soal salah, hapus karena sekarang sudah benar!
+          const idx = userProgress.wrongQuestionIds.indexOf(q.id);
+          if (idx !== -1) {
+            userProgress.wrongQuestionIds.splice(idx, 1);
+          }
+        } else {
+          wrongCount++;
+          currentSessionWrongIds.push(q.id);
+        }
+
+        // Tambahkan soal salah ke bank soal salah persisten jika belum ada
+        if (!isCorrect && !userProgress.wrongQuestionIds.includes(q.id)) {
+          userProgress.wrongQuestionIds.push(q.id);
+        }
+
+        return {
+          ...q,
+          isCorrect,
+          isUnanswered
+        };
+      });
+
+      const total = evaluatedQuestions.length;
+      const score = Math.round((correctCount / total) * 100);
+
+      // Simpan ke riwayat progres perangkat siswa
+      userProgress.quizHistory.unshift({
+        id: 'hist-' + Date.now(),
+        date: new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        title: quiz.title,
+        subject: quiz.subject,
+        score,
+        correctCount,
+        total,
+        durationSeconds: quiz.elapsedSeconds
+      });
+
+      // Batasi riwayat maksimal 50 sesi terakhir agar localStorage tetap ringan
+      if (userProgress.quizHistory.length > 50) {
+        userProgress.quizHistory = userProgress.quizHistory.slice(0, 50);
+      }
+
+      saveProgress();
+
+      appState.lastResult = {
+        title: quiz.title,
+        subject: quiz.subject,
+        score,
+        correctCount,
+        wrongCount,
+        unansweredCount,
+        total,
+        durationSeconds: quiz.elapsedSeconds,
+        questions: evaluatedQuestions,
+        wrongIds: currentSessionWrongIds
+      };
+      appState.resultFilter = 'all';
+      appState.activeQuiz = null;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuizSetupView() {
+      const { subject, gradeFilter, count, timed } = appState.quizConfig;
+      const availablePool = getFilteredQuestionPool(subject, gradeFilter);
+      const effectiveCount = Math.min(count, availablePool.length);
+
+      const subjectButtons = [
+        ...Object.values(SUBJECTS).map(s => ({
+          id: s.id,
+          name: s.name,
+          icon: s.icon,
+          desc: `${QUESTION_BANK.filter(q => q.subject === s.id).length} soal tersedia`
+        })),
+        {
+          id: 'semua',
+          name: 'Campuran (Semua Mapel)',
+          icon: '★',
+          desc: 'Simulasi 5 mapel sekaligus'
+        }
+      ].map(item => {
+        const active = subject === item.id;
+        return `
+          <button onclick="updateQuizConfig('subject', '${item.id}')"
+            class="p-4 rounded-2xl border text-left transition-all ${
+              active
+                ? 'border-lantip-600 bg-lantip-50/70 dark:bg-lantip-950/50 ring-2 ring-lantip-500/30'
+                : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-lantip-400'
+            }">
+            <div class="flex items-center justify-between">
+              <span class="text-xl font-bold">${item.icon}</span>
+              ${active ? '<span class="w-2.5 h-2.5 rounded-full bg-lantip-600"></span>' : ''}
+            </div>
+            <div class="mt-2 font-bold text-sm text-slate-900 dark:text-white">${item.name}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${item.desc}</div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="animate-view max-w-4xl mx-auto space-y-6">
+          <div class="text-center max-w-2xl mx-auto">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Latihan Soal & Evaluasi Mandiri</h1>
+            <p class="mt-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+              Urutan soal dan pilihan jawaban (A, B, C, D) diacak otomatis setiap sesi untuk melatih pemahaman konsep secara murni.
+            </p>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-sm space-y-6">
+            <!-- Step 1: Pilih Mata Pelajaran -->
+            <div>
+              <label class="block text-sm font-extrabold text-slate-900 dark:text-white mb-3">
+                1. Pilih Mata Pelajaran
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                ${subjectButtons}
+              </div>
+            </div>
+
+            <!-- Step 2: Pilih Tingkat / Kelas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+              <div>
+                <label class="block text-sm font-extrabold text-slate-900 dark:text-white mb-2">
+                  2. Filter Tingkat / Kelas
+                </label>
+                <select onchange="updateQuizConfig('gradeFilter', this.value)"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-lantip-500">
+                  <option value="all" ${gradeFilter === 'all' ? 'selected' : ''}>Semua Tingkat (Kelas 7–12) — ${subject === 'semua' ? '150' : '30'} Soal</option>
+                  <option value="smp" ${gradeFilter === 'smp' ? 'selected' : ''}>Jenjang SMP (Kelas 7–9) — ${subject === 'semua' ? '75' : '15'} Soal</option>
+                  <option value="sma" ${gradeFilter === 'sma' ? 'selected' : ''}>Jenjang SMA (Kelas 10–12) — ${subject === 'semua' ? '75' : '15'} Soal</option>
+                  <option value="7" ${gradeFilter === '7' ? 'selected' : ''}>Khusus Kelas 7</option>
+                  <option value="8" ${gradeFilter === '8' ? 'selected' : ''}>Khusus Kelas 8</option>
+                  <option value="9" ${gradeFilter === '9' ? 'selected' : ''}>Khusus Kelas 9</option>
+                  <option value="10" ${gradeFilter === '10' ? 'selected' : ''}>Khusus Kelas 10</option>
+                  <option value="11" ${gradeFilter === '11' ? 'selected' : ''}>Khusus Kelas 11</option>
+                  <option value="12" ${gradeFilter === '12' ? 'selected' : ''}>Khusus Kelas 12</option>
+                </select>
+                <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  Tersedia <strong>${availablePool.length} soal</strong> pada filter ini.
+                </p>
+              </div>
+
+              <!-- Step 3: Pilih Jumlah Soal (10, 20, atau 30) -->
+              <div>
+                <label class="block text-sm font-extrabold text-slate-900 dark:text-white mb-2">
+                  3. Pilih Jumlah Soal
+                </label>
+                <div class="grid grid-cols-3 gap-2.5">
+                  ${[10, 20, 30].map(num => `
+                    <button onclick="updateQuizConfig('count', ${num})"
+                      class="py-3 px-2 rounded-xl border text-center transition-all ${
+                        count === num
+                          ? 'border-lantip-600 bg-lantip-600 text-white font-extrabold shadow-sm'
+                          : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold hover:border-lantip-400'
+                      }">
+                      <div class="text-base">${num}</div>
+                      <div class="text-[11px] opacity-85">Soal</div>
+                    </button>
+                  `).join('')}
+                </div>
+                ${availablePool.length < count ? `
+                  <p class="mt-1.5 text-xs text-amber-600 dark:text-amber-400">
+                    Catatan: Filter kelas ini memiliki ${availablePool.length} soal (pilih "Semua Tingkat" untuk paket penuh ${count} soal).
+                  </p>
+                ` : ''}
+              </div>
+            </div>
+
+            <!-- Step 4: Mode Waktu -->
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+              <div>
+                <div class="text-sm font-bold text-slate-900 dark:text-white">Mode Ujian Berwaktu (Timer Hitung Mundur)</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Aktifkan batas waktu 1 menit per soal untuk simulasi ujian sekolah.</div>
+              </div>
+              <button onclick="updateQuizConfig('timed', ${!timed})"
+                class="px-4 py-2 rounded-xl text-xs font-bold transition-colors shrink-0 ${
+                  timed
+                    ? 'bg-amber-500 text-slate-950'
+                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'
+                }">
+                ${timed ? '⏱ Mode Ujian Aktif' : 'Mode Latihan Santai'}
+              </button>
+            </div>
+
+            <!-- Tombol Mulai -->
+            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3">
+              ${userProgress.wrongQuestionIds.length > 0 ? `
+                <button onclick="startWrongQuestionsQuiz()"
+                  class="w-full sm:w-auto px-5 py-3.5 rounded-xl bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 font-bold text-sm hover:bg-rose-200 dark:hover:bg-rose-900 transition-colors">
+                  ↻ Ulangi Soal Salah (${userProgress.wrongQuestionIds.length})
+                </button>
+              ` : '<div></div>'}
+
+              <button onclick="startQuizSession()"
+                class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-lantip-600 text-white font-extrabold text-sm sm:text-base hover:bg-lantip-700 transition-all shadow-lg shadow-lantip-600/25">
+                Mulai Kerjakan (${effectiveCount} Soal) →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveQuizView() {
+      const quiz = appState.activeQuiz;
+      const idx = quiz.currentIndex;
+      const total = quiz.questions.length;
+      const currentQ = quiz.questions[idx];
+      const subMeta = SUBJECTS[currentQ.subject];
+      const answeredCount = quiz.questions.filter(q => q.userSelected !== null).length;
+      const progressPct = Math.round(((idx + 1) / total) * 100);
+      const optionLetters = ['A', 'B', 'C', 'D'];
+
+      const initialTimeStr = quiz.timed
+        ? formatDuration(Math.max(0, quiz.timeLimitSeconds - quiz.elapsedSeconds))
+        : formatDuration(quiz.elapsedSeconds);
+
+      return `
+        <div class="animate-view max-w-5xl mx-auto space-y-5">
+          <!-- Top Bar Status Kuis -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold text-lantip-600 dark:text-lantip-400 uppercase tracking-wider">${quiz.title}</div>
+              <div class="text-sm font-extrabold text-slate-900 dark:text-white mt-0.5">
+                Soal ${idx + 1} dari ${total} <span class="text-xs font-normal text-slate-500">(${answeredCount} terjawab)</span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2.5">
+              <div class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-sm font-bold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                <span>⏱</span>
+                <span id="quiz-timer-display">${initialTimeStr}</span>
+              </div>
+              <button onclick="confirmSubmitQuiz()"
+                class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-bold hover:bg-emerald-700 transition-colors shadow-sm">
+                Selesai & Koreksi
+              </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-lantip-600 transition-all duration-300" style="width: ${progressPct}%"></div>
+            </div>
+          </div>
+
+          <!-- Grid Utama: Kartu Soal + Navigator Nomor -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Kartu Soal -->
+            <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${subMeta.badgeBg}">${subMeta.name}</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">Kelas ${currentQ.grade}</span>
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-500 dark:text-slate-400">${currentQ.topic}</span>
+                  </div>
+
+                  <button onclick="toggleFlagQuestion()"
+                    class="px-3 py-1 rounded-lg text-xs font-bold border transition-colors ${
+                      currentQ.flagged
+                        ? 'bg-amber-100 border-amber-400 text-amber-800 dark:bg-amber-950 dark:border-amber-700 dark:text-amber-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-500 hover:border-amber-400'
+                    }">
+                    ${currentQ.flagged ? '🚩 Ditandai Ragu' : '⚑ Tandai Ragu'}
+                  </button>
+                </div>
+
+                <!-- Teks Pertanyaan -->
+                <p class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">
+                  ${escapeHtml(currentQ.question)}
+                </p>
+
+                <!-- Pilihan Jawaban Acak -->
+                <div class="mt-6 space-y-3">
+                  ${currentQ.shuffledOptions.map((optText, oIdx) => {
+                    const isSelected = currentQ.userSelected === oIdx;
+                    return `
+                      <button onclick="selectAnswerOption(${oIdx})"
+                        class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 min-h-[54px] ${
+                          isSelected
+                            ? 'border-lantip-600 bg-lantip-50/80 dark:bg-lantip-950/60 shadow-sm'
+                            : 'border-slate-200 dark:border-slate-800 hover:border-lantip-400 dark:hover:border-lantip-700 bg-white dark:bg-slate-900'
+                        }">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm font-extrabold shrink-0 transition-colors ${
+                          isSelected
+                            ? 'bg-lantip-600 text-white'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                        }">
+                          ${optionLetters[oIdx]}
+                        </span>
+                        <span class="text-sm sm:text-base font-medium text-slate-800 dark:text-slate-100 pt-1">
+                          ${escapeHtml(optText)}
+                        </span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <!-- Tombol Navigasi Sebelumnya / Selanjutnya -->
+              <div class="mt-8 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <button onclick="goToQuizQuestion(${idx - 1})" ${idx === 0 ? 'disabled' : ''}
+                  class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                  ← Sebelumnya
+                </button>
+
+                ${idx < total - 1 ? `
+                  <button onclick="goToQuizQuestion(${idx + 1})"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-lantip-600 text-white hover:bg-lantip-700 transition-colors">
+                    Selanjutnya →
+                  </button>
+                ` : `
+                  <button onclick="confirmSubmitQuiz()"
+                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm">
+                    Selesai & Lihat Pembahasan ✓
+                  </button>
+                `}
+              </div>
+            </div>
+
+            <!-- Panel Navigator Nomor Soal -->
+            <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm h-fit">
+              <h3 class="text-sm font-extrabold text-slate-900 dark:text-white mb-3">Navigasi Nomor Soal</h3>
+              <div class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2">
+                ${quiz.questions.map((item, qIdx) => {
+                  const isCurrent = qIdx === idx;
+                  const isAnswered = item.userSelected !== null;
+                  let btnClass = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-transparent';
+                  if (item.flagged) {
+                    btnClass = 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border-amber-400';
+                  } else if (isAnswered) {
+                    btnClass = 'bg-lantip-600 text-white border-lantip-600';
+                  }
+                  if (isCurrent) {
+                    btnClass += ' ring-2 ring-offset-2 ring-slate-900 dark:ring-white dark:ring-offset-slate-900';
+                  }
+                  return `
+                    <button onclick="goToQuizQuestion(${qIdx})"
+                      class="h-10 rounded-xl border text-xs font-extrabold transition-all ${btnClass}">
+                      ${qIdx + 1}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+
+              <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs text-slate-500 dark:text-slate-400">
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-lantip-600 inline-block"></span>
+                  <span>Sudah dijawab (${answeredCount})</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-amber-200 border border-amber-400 inline-block"></span>
+                  <span>Ditandai ragu-ragu</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-3.5 h-3.5 rounded bg-slate-200 dark:bg-slate-800 inline-block"></span>
+                  <span>Belum dijawab (${total - answeredCount})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setResultReviewFilter(filterVal) {
+      appState.resultFilter = filterVal;
+      renderCurrentView();
+    }
+
+    function renderQuizResultView() {
+      const res = appState.lastResult;
+      const optionLetters = ['A', 'B', 'C', 'D'];
+
+      let predicate = { label: 'Perlu Latihan Lagi', color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-100 dark:bg-rose-950/60' };
+      if (res.score >= 85) {
+        predicate = { label: 'Sangat Memuaskan (Istimewa)', color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-100 dark:bg-emerald-950/60' };
+      } else if (res.score >= 70) {
+        predicate = { label: 'Baik (Lulus KKM)', color: 'text-lantip-600 dark:text-lantip-400', bg: 'bg-lantip-100 dark:bg-lantip-950/60' };
+      } else if (res.score >= 55) {
+        predicate = { label: 'Cukup (Tingkatkan Lagi)', color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-100 dark:bg-amber-950/60' };
+      }
+
+      const filteredReview = res.questions.filter(q => {
+        if (appState.resultFilter === 'wrong') return !q.isCorrect;
+        if (appState.resultFilter === 'correct') return q.isCorrect;
+        return true;
+      });
+
+      return `
+        <div class="animate-view max-w-4xl mx-auto space-y-6">
+          <!-- Kartu Nilai & Ringkasan Evaluasi -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 shadow-sm text-center">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold ${predicate.bg} ${predicate.color}">
+              ${predicate.label}
+            </span>
+            <h1 class="mt-3 text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">${res.title}</h1>
+
+            <div class="my-6 flex flex-col items-center justify-center">
+              <div class="w-32 h-32 rounded-full border-8 border-lantip-500/20 flex flex-col items-center justify-center bg-lantip-50/50 dark:bg-lantip-950/40">
+                <span class="text-4xl font-extrabold text-lantip-700 dark:text-lantip-300">${res.score}</span>
+                <span class="text-xs font-bold text-slate-400">NILAI AKHIR</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/70 dark:border-emerald-900">
+                <div class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400">${res.correctCount}</div>
+                <div class="text-xs text-emerald-800 dark:text-emerald-300">Jawaban Benar</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/70 dark:border-rose-900">
+                <div class="text-xl font-extrabold text-rose-700 dark:text-rose-400">${res.wrongCount}</div>
+                <div class="text-xs text-rose-800 dark:text-rose-300">Jawaban Salah</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+                <div class="text-xl font-extrabold text-slate-800 dark:text-slate-200">${res.total}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Total Soal</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800">
+                <div class="text-xl font-extrabold text-slate-800 dark:text-slate-200">${formatDuration(res.durationSeconds)}</div>
+                <div class="text-xs text-slate-500 dark:text-slate-400">Waktu Pengerjaan</div>
+              </div>
+            </div>
+
+            <!-- Tombol Aksi Utama Setelah Evaluasi -->
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+              ${res.wrongIds.length > 0 ? `
+                <button onclick='startWrongQuestionsQuiz(${JSON.stringify(res.wrongIds)})'
+                  class="px-5 py-3 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-extrabold hover:bg-rose-700 transition-all shadow-md shadow-rose-600/20">
+                  ↻ Ulangi Soal yang Salah (${res.wrongIds.length} Soal)
+                </button>
+              ` : ''}
+              <button onclick="appState.lastResult = null; renderCurrentView();"
+                class="px-5 py-3 rounded-xl bg-lantip-600 text-white text-xs sm:text-sm font-bold hover:bg-lantip-700 transition-colors">
+                Latihan Paket Baru
+              </button>
+              <button onclick="navigateTo('materi')"
+                class="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                Pelajari Materi
+              </button>
+            </div>
+          </section>
+
+          <!-- Daftar Pembahasan Lengkap -->
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Pembahasan Lengkap Evaluasi</h2>
+              <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+                <button onclick="setResultReviewFilter('all')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.resultFilter === 'all' ? 'bg-lantip-600 text-white' : 'text-slate-600 dark:text-slate-300'}">
+                  Semua (${res.total})
+                </button>
+                <button onclick="setResultReviewFilter('wrong')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.resultFilter === 'wrong' ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">
+                  Salah (${res.wrongCount})
+                </button>
+                <button onclick="setResultReviewFilter('correct')"
+                  class="px-3 py-1.5 rounded-lg text-xs font-bold ${appState.resultFilter === 'correct' ? 'bg-emerald-600 text-white' : 'text-slate-600 dark:text-slate-300'}">
+                  Benar (${res.correctCount})
+                </button>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              ${filteredReview.map((q, index) => {
+                const subMeta = SUBJECTS[q.subject];
+                const userAnswerText = q.isUnanswered
+                  ? 'Tidak dijawab (Kosong)'
+                  : `${optionLetters[q.userSelected]}. ${q.shuffledOptions[q.userSelected]}`;
+                const correctAnswerText = `${optionLetters[q.correctIndex]}. ${q.shuffledOptions[q.correctIndex]}`;
+
+                return `
+                  <div class="bg-white dark:bg-slate-900 border ${q.isCorrect ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'} rounded-2xl p-5 shadow-sm space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${q.isCorrect ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'}">
+                          ${q.isCorrect ? '✓ BENAR' : '✕ SALAH'}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${subMeta.badgeBg}">${subMeta.name} • Kelas ${q.grade}</span>
+                      </div>
+                      <span class="text-xs text-slate-400">${q.topic}</span>
+                    </div>
+
+                    <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-relaxed">
+                      ${escapeHtml(q.question)}
+                    </p>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                      <div class="p-3 rounded-xl ${q.isCorrect ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200'}">
+                        <span class="font-bold block text-[11px] uppercase opacity-75">Jawabanmu:</span>
+                        <span class="font-semibold">${escapeHtml(userAnswerText)}</span>
+                      </div>
+                      <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200">
+                        <span class="font-bold block text-[11px] uppercase opacity-75">Kunci Jawaban Benar:</span>
+                        <span class="font-semibold">${escapeHtml(correctAnswerText)}</span>
+                      </div>
+                    </div>
+
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700/70">
+                      <div class="text-xs font-extrabold text-lantip-700 dark:text-lantip-400 uppercase tracking-wider mb-1">Pembahasan Langkah demi Langkah:</div>
+                      <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(q.explanation)}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 10. HALAMAN PROGRES BELAJAR & BANK SOAL SALAH TERSIMPAN
+     * ============================================================================
+     */
+    function confirmResetProgress() {
+      openCustomModal({
+        title: 'Hapus Semua Data Progres?',
+        message: 'Tindakan ini akan menghapus seluruh riwayat nilai latihan, daftar soal salah tersimpan, dan tanda materi selesai di perangkat ini.',
+        confirmText: 'Ya, Hapus Semua Data',
+        confirmDanger: true,
+        onConfirm: () => {
+          const keepDark = userProgress.darkMode;
+          userProgress = { ...DEFAULT_PROGRESS, darkMode: keepDark };
+          saveProgress();
+          renderCurrentView();
+          showToast('Semua progres belajar telah diatur ulang.', 'info');
+        }
+      });
+    }
+
+    function renderProgresView() {
+      const wrongQuestionsList = QUESTION_BANK.filter(q => userProgress.wrongQuestionIds.includes(q.id));
+
+      const subjectStatsHtml = Object.values(SUBJECTS).map(sub => {
+        const sessions = userProgress.quizHistory.filter(h => h.subject === sub.id);
+        const avg = sessions.length > 0
+          ? Math.round(sessions.reduce((sum, s) => sum + s.score, 0) / sessions.length)
+          : 0;
+        const subMods = STUDY_MODULES.filter(m => m.subject === sub.id);
+        const doneSubMods = subMods.filter(m => userProgress.completedModules.includes(m.id)).length;
+
+        return `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-gradient-to-br ${sub.accentBg} text-white font-bold flex items-center justify-center">${sub.icon}</span>
+                <div>
+                  <div class="font-bold text-sm text-slate-900 dark:text-white">${sub.name}</div>
+                  <div class="text-xs text-slate-500">${sessions.length} latihan • ${doneSubMods}/${subMods.length} modul</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-lg font-extrabold text-lantip-600 dark:text-lantip-400">${sessions.length > 0 ? avg : '-'}</div>
+                <div class="text-[10px] text-slate-400 uppercase">Rata-rata</div>
+              </div>
+            </div>
+            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+              <div class="h-full bg-lantip-600 rounded-full" style="width: ${avg}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="animate-view space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Progres & Riwayat Belajar</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Tersimpan otomatis di memori peramban perangkat <strong>${escapeHtml(userProgress.studentName)}</strong>.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="editStudentName()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200">
+                ✎ Ubah Nama
+              </button>
+              <button onclick="confirmResetProgress()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-100">
+                Reset Progres
+              </button>
+            </div>
+          </div>
+
+          <!-- Pencapaian Per Mata Pelajaran -->
+          <section>
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-3">Statistik Per Mata Pelajaran</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${subjectStatsHtml}
+            </div>
+          </section>
+
+          <!-- Bank Soal Salah Tersimpan -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                  <span>Bank Soal yang Perlu Diulang</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">${wrongQuestionsList.length}</span>
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Soal akan otomatis terhapus dari daftar ini setelah kamu berhasil menjawabnya dengan benar.</p>
+              </div>
+              ${wrongQuestionsList.length > 0 ? `
+                <button onclick="startWrongQuestionsQuiz()"
+                  class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-bold hover:bg-rose-700 transition-colors shrink-0">
+                  ↻ Latih Ulang Semua (${wrongQuestionsList.length} Soal)
+                </button>
+              ` : ''}
+            </div>
+
+            ${wrongQuestionsList.length === 0 ? `
+              <div class="p-6 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900/50 text-center text-sm text-emerald-800 dark:text-emerald-300 font-medium">
+                🎉 Luar biasa! Tidak ada soal salah yang tersisa saat ini.
+              </div>
+            ` : `
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${wrongQuestionsList.slice(0, 15).map(q => {
+                  const subMeta = SUBJECTS[q.subject];
+                  return `
+                    <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div class="flex items-center gap-2">
+                          <span class="px-2 py-0.5 rounded text-[11px] font-bold ${subMeta.badgeBg}">${subMeta.name}</span>
+                          <span class="text-xs text-slate-400">Kelas ${q.grade} • ${q.topic}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 mt-1 line-clamp-2">${escapeHtml(q.question)}</p>
+                      </div>
+                      <button onclick='startWrongQuestionsQuiz(["${q.id}"])'
+                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-lantip-600 hover:text-white transition-colors shrink-0 self-start sm:self-center">
+                        Coba Jawab
+                      </button>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </section>
+
+          <!-- Riwayat Sesi Evaluasi -->
+          <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Riwayat Nilai Latihan Terakhir</h2>
+            ${userProgress.quizHistory.length === 0 ? `
+              <p class="text-sm text-slate-500 dark:text-slate-400 py-4 text-center">Belum ada riwayat pengerjaan soal. Mulai latihan pertamamu sekarang!</p>
+            ` : `
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400">
+                      <th class="py-2.5 px-3 font-bold">Waktu</th>
+                      <th class="py-2.5 px-3 font-bold">Sesi Latihan</th>
+                      <th class="py-2.5 px-3 font-bold">Benar</th>
+                      <th class="py-2.5 px-3 font-bold">Durasi</th>
+                      <th class="py-2.5 px-3 font-bold text-right">Nilai</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${userProgress.quizHistory.map(item => `
+                      <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                        <td class="py-3 px-3 text-slate-500 whitespace-nowrap">${item.date}</td>
+                        <td class="py-3 px-3 font-semibold text-slate-900 dark:text-white">${escapeHtml(item.title)}</td>
+                        <td class="py-3 px-3 text-slate-600 dark:text-slate-300">${item.correctCount} / ${item.total}</td>
+                        <td class="py-3 px-3 font-mono text-xs text-slate-500">${formatDuration(item.durationSeconds)}</td>
+                        <td class="py-3 px-3 text-right">
+                          <span class="px-2.5 py-1 rounded-lg font-extrabold ${
+                            item.score >= 70
+                              ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                              : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'
+                          }">${item.score}</span>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </section>
+        </div>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 11. INISIALISASI APLIKASI SAAT HALAMAN DIMUAT
+     * ============================================================================
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme();
+      const gradeSelect = document.getElementById('global-grade-select');
+      if (gradeSelect) {
+        gradeSelect.value = userProgress.selectedGrade || 'all';
+        appState.activeMaterialGrade = userProgress.selectedGrade || 'all';
+      }
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
